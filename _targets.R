@@ -15,11 +15,26 @@ tar_source("lab/R")
 list(
   ## main pages
   # tar_quarto(index, "index.qmd"),
-  tar_quarto(syllabus, "syllabus.qmd"),
+  # tar_quarto(syllabus, "syllabus.qmd"),
   # tar_quarto(extra_credit, "extra-credit.qmd"),
   
   ## lab index page
   tar_quarto(lab_index, "lab/lab-index.qmd"),
+  
+  ## lab 15
+  tar_target(gift_wrapping_data, make_gift_wrapping_data()),
+  tar_file(gift_wrapping_data_file,
+           write.csv(gift_wrapping_data, "lab/data/lab_15/gift_wrapping_data.csv", row.names = F)),
+  
+  
+  tar_target(lab_15_slides_qmd, 
+             "lab/slides/lab_15.qmd", 
+             format = "file"),
+  tar_target(lab_15_slides, {
+    gift_wrapping_data_file
+    quarto::quarto_render(lab_15_slides_qmd, quiet = F)
+    qmd_out(lab_15_slides_qmd)
+  }, format = "file"),
   
   ## lab 14
   tar_target(lab_14_slides_qmd, 
@@ -100,8 +115,8 @@ list(
   # 
   # 
   # ## lab 10
-  # tar_target(lab_10_slides_qmd, 
-  #            "lab/slides/lab_10.qmd", 
+  # tar_target(lab_10_slides_qmd,
+  #            "lab/slides/lab_10.qmd",
   #            format = "file"),
   # tar_target(lab_10_slides, {
   #   quarto::quarto_render(lab_10_slides_qmd, quiet = F)
@@ -109,7 +124,7 @@ list(
   # }, format = "file"),
   # 
   # tar_target(pixarfilms_data, make_pixarfilms_data()),
-  # tar_file(pixarfilms_data_file, 
+  # tar_file(pixarfilms_data_file,
   #          write.csv(pixarfilms_data, "lab/data/lab_10/pixarfilms_data.csv", row.names = F)),
   # 
   # tar_target(lab_10_activity_key_qmd,

@@ -25,6 +25,8 @@ knitr:
 
 - Mediation
 
+- Logistic Regression
+
 
 ```{r setup}
 #| echo: false
@@ -57,10 +59,1314 @@ $$ y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \beta_3 (x_iz_i) + \epsilon $$
 We generally want to *center* the interacting variables if they are continuous
 
 
+## Penguins Example
 
+Last time, we built a multiple regression model of the effect of species and bill depth on penguin body mass.
+
+$$\text{body mass}_i = \beta_0 + \beta_1\text{bill depth}_i + \beta_2\text{species}_i + \epsilon_i$$
+
+(For simplicity, I'm leaving out the $\text{term}$ term we added.)
+
+
+## Penguins Example
+
+Last time, we built a multiple regression model of the effect of species and bill depth on penguin body mass.
+
+:::: {.columns}
+::: {.column width="50%"}
 ```{r}
 library(palmerpenguins)
+
+m <- lm(body_mass_g ~ species + bill_depth_mm, data = penguins)
+summary(m)
 ```
+:::
+
+::: {.column width="50%"}
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(m, terms = c("bill_depth_mm", "species")) |>
+  plot() +
+  theme_classic() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(m, terms = c("bill_depth_mm", "species")) |>
+  plot() +
+  theme_classic() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+:::
+
+:::
+::::
+
+
+## Penguins Example
+
+But what if the effect of bill depth varied by penguin species?
+
+:::: {.columns}
+::: {.column width="66%"}
+Right now, the effect of bill depth is **fixed** across levels of species.
+
+Our model is constraining the difference in the effect of bill depth to be exactly zero across species. 
+
+Do we have a justification for this being true?
+:::
+
+::: {.column width="33%"}
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(m, terms = c("bill_depth_mm", "species")) |>
+  plot() +
+  theme_classic() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(m, terms = c("bill_depth_mm", "species")) |>
+  plot() +
+  theme_classic() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+:::
+
+:::
+::::
+
+
+## Penguins Example
+
+But what if the effect of bill depth varied by penguin species?
+
+We can allow for this by adding a moderation term estimating the interaction between bill depth and species.
+
+$$\text{body mass}_i = \beta_0 + \beta_1\text{bill depth}_i + \beta_2\text{species}_i + \beta_3(\text{bill depth}_i \times \text{species}_i) + \epsilon_i$$
+
+Alternatively, and more explicitly showing that we are letting the effect of bill depth to vary over species, we can write:
+
+$$\text{body mass}_i = \beta_0  + \beta_2\text{species}_i + \beta_1\text{bill depth}_i + \beta_3(\text{bill depth}_i \times \text{species}_i) + \epsilon_i$$
+$$\text{body mass}_i = \beta_0  + \beta_2\text{species}_i +  \text{bill depth}_i(\beta_1 + \beta_3 \text{species}_i) + \epsilon_i$$
+
+::: subpoint
+○ $\beta_1$: the baseline slope for $\text{bill depth}$, the slope when $\text{species} = 0$
+:::
+
+::: subpoint
+○ $\beta_3$: the change in the slope for $\text{bill depth}$ when $\text{species} \neq 0$
+:::
+
+
+## Penguins Example
+
+Let's start simple by only including a binary moderator: we will filter out Chinstrap penguins and only consider the differences between Adelie and Gentoo penguins. Let's also go ahead and **center** (subtract out the mean) of bill depth.
+
+```{r}
+penguins_cleaned <- penguins |>
+  filter_out(species == "Chinstrap") |>
+  drop_na(body_mass_g, bill_depth_mm, species) |>
+  mutate(
+    bill_depth_centered = bill_depth_mm - mean(bill_depth_mm)
+  ) |>
+  select(species, bill_depth_mm, bill_depth_centered, body_mass_g)
+penguins_cleaned
+```
+
+
+## Centered vs. Noncentered
+
+First, a comparison between the model we just estimated and a new one with the centered version of bill depth.
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+m <- lm(body_mass_g ~ species + bill_depth_mm, data = penguins_cleaned)
+gtsummary::tbl_regression(m, intercept = TRUE)
+```
+
+:::
+
+::: {.column width="50%"}
+```{r}
+m_centered <- lm(body_mass_g ~ species + bill_depth_centered, data = penguins_cleaned)
+gtsummary::tbl_regression(m_centered, intercept = TRUE)
+```
+
+:::
+::::
+
+The intercept is now the estimated value of body mass for Adelie penguins of average bill depth.
+
+
+## Moderation in R
+
+Adding a linear-by-linear moderation between two variables with `lm()` is very simple. We just need to swap the `+` between the variables to `*`, and it will estimate both the main effects and the interaction.
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+m_moderation <- lm(body_mass_g ~ bill_depth_centered * species, data = penguins_cleaned)
+summary(m_moderation)
+```
+:::
+
+::: {.column style="font-size:80%" width="50%"}
+The expected body mass for Adelie penguins of average bill depth is `r coef(m_moderation)["(Intercept)"] |> round(2)` g.
+
+For Adelie penguins, an increase of one mm in bill_depth is associated with an increase of `r coef(m_moderation)["bill_depth_centered"] |> round(2)` in body mass.
+
+Compared to Adelie penguins, Gentoo penguins are expected to have `r coef(m_moderation)["speciesGentoo"] |> round(2)` g larger body masses, when bill depth is at its average.
+
+Interaction effects are difficult to interpret numerically. We can comment on its significance, but to interpret its meaning, plotting is much more helpful!
+:::
+::::
+
+
+## Visualizing Moderation Effects
+
+We can use `ggeffects::ggpredict()`'s plotting capabilities to help us visualize the model predictions with the interaction.
+
+:::: {.columns}
+::: {.column width="50%"}
+Moderation effect model
+
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot()
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot()
+```
+:::
+
+:::
+
+::: {.column width="50%"}
+Compare to no-moderation model
+
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(
+  m_centered, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot()
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(
+  m_centered, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot()
+```
+:::
+
+:::
+::::
+
+
+## Visualizing Moderation Effects
+
+Comparing to the data itself
+
+:::: {.columns}
+::: {.column width="50%"}
+Moderation effect model
+
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot() +
+  geom_point(
+    data = penguins_cleaned,
+    aes(x = bill_depth_centered, y = body_mass_g, 
+        color = species, fill = species)
+  )
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot() +
+  geom_point(
+    data = penguins_cleaned,
+    aes(x = bill_depth_centered, y = body_mass_g, 
+        color = species, fill = species)
+  )
+```
+:::
+
+:::
+
+::: {.column width="50%"}
+Compare to no-moderation model
+
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(
+  m_centered, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot() +
+  geom_point(
+    data = penguins_cleaned,
+    aes(x = bill_depth_centered, y = body_mass_g, 
+        color = species, fill = species)
+  )
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(
+  m_centered, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot() +
+  geom_point(
+    data = penguins_cleaned,
+    aes(x = bill_depth_centered, y = body_mass_g, 
+        color = species, fill = species)
+  )
+```
+:::
+
+:::
+::::
+
+Not terribly different, but does look like moderation model slopes match the species distributions better.
+
+
+## Adding Chinstrap Penguins
+
+Let's redo this but without discounting Chinstrap penguins. Now we'll technically have two moderators, because we have two dummy coded variables for penguin species!
+
+$$\text{body mass}_i = \beta_0 + \beta_1\text{bill depth}_i + \beta_2\text{Gentoo}_i + \beta_3(\text{bill depth}_i \times \text{Gentoo}_i) + \beta_2\text{Chinstrap}_i + \beta_3(\text{bill depth}_i \times \text{Chinstrap}_i) + \epsilon_i$$
+
+```{r}
+penguins_cleaned <- penguins |>
+  drop_na(body_mass_g, bill_depth_mm, species) |>
+  mutate(
+    bill_depth_centered = bill_depth_mm - mean(bill_depth_mm)
+  ) |>
+  select(species, bill_depth_mm, bill_depth_centered, body_mass_g)
+penguins_cleaned
+```
+
+
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+m_moderation <- lm(body_mass_g ~ bill_depth_centered * species, data = penguins_cleaned)
+summary(m_moderation)
+```
+:::
+
+::: {.column width="50%"}
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot() +
+  geom_point(
+    data = penguins_cleaned,
+    aes(x = bill_depth_centered, y = body_mass_g, 
+        color = species, fill = species)
+  )
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "species")
+) |>
+  plot() +
+  geom_point(
+    data = penguins_cleaned,
+    aes(x = bill_depth_centered, y = body_mass_g, 
+        color = species, fill = species)
+  )
+```
+:::
+
+
+:::
+::::
+
+
+## Bonus: Clearer Labeling
+
+
+## Continuous Moderators
+
+What if our moderator is not discrete, like species, but continuous? What if we think bill length could moderate the effect of bill depth on body mass?
+
+
+## Cleaning Again
+
+```{r}
+penguins_cleaned <- penguins |>
+  drop_na(body_mass_g, bill_depth_mm, species) |>
+  mutate(
+    bill_depth_centered = bill_depth_mm - mean(bill_depth_mm),
+    bill_length_centered = bill_length_mm - mean(bill_length_mm)
+  )
+penguins_cleaned
+```
+
+
+## Continuous Moderators
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+m_moderation <- lm(body_mass_g ~ bill_depth_centered * bill_length_centered, data = penguins_cleaned)
+summary(m_moderation) 
+```
+
+:::
+
+::: {.column width="50%"}
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "bill_length_centered")
+) |>
+  plot() 
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "bill_length_centered")
+) |>
+  plot() 
+```
+:::
+
+:::
+::::
+
+
+## Continuous Moderators
+
+What if our moderator is not discrete, like species, but continuous?
+
+:::: {.columns}
+::: {.column style="font-size:80%" width="50%"}
+These are called "simple slopes" plots. They show the estimated slope at different discrete levels of the continuous moderator.
+
+With `ggeffects::ggpredict()`, this is $-1 \text{SD}$, the mean, and $+1 \text{SD}$ by default.
+
+```{r}
+penguins_cleaned |>
+  summarize(
+    minus_sd = mean(bill_length_centered) - sd(bill_length_centered),
+    mean = mean(bill_length_centered),
+    plus_sd = mean(bill_length_centered) + sd(bill_length_centered)
+  ) |>
+  round(3)
+```
+
+They provide helpful "snapshots" of the regression line at different possible values of the continuous moderator.
+
+:::
+
+::: {.column width="50%"}
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "bill_length_centered")
+) |>
+  plot() 
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(
+  m_moderation, 
+  terms = c("bill_depth_centered", "bill_length_centered")
+) |>
+  plot() 
+```
+:::
+
+:::
+::::
+
+
+## All Together Now...
+
+What if we wanted to combine this moderator into our model with species?
+
+Can add a third-order interaction with another `*`:
+
+```{r}
+m_moderation_big <- lm(body_mass_g ~ bill_depth_centered * bill_length_centered * species, data = penguins_cleaned)
+summary(m_moderation_big) 
+```
+
+
+## All Together Now...
+
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(
+  m_moderation_big, 
+  terms = c("bill_depth_centered", "bill_length_centered", "species")
+) |>
+  plot() +
+  theme_classic() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(
+  m_moderation_big, 
+  terms = c("bill_depth_centered", "bill_length_centered", "species")
+) |>
+  plot() +
+  theme_classic() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+:::
+
+
+## All Together Now...
+
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+ggeffects::ggpredict(
+  m_moderation_big, 
+  terms = c("bill_depth_centered", "bill_length_centered", "species")
+) |>
+  plot() +
+  geom_point(
+    data = penguins_cleaned |>
+      mutate(facet = species),
+    aes(x = bill_depth_centered, y = body_mass_g),
+    inherit.aes = FALSE
+  ) +
+  theme_classic() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+
+### Code
+```{r}
+#| eval: false
+ggeffects::ggpredict(
+  m_moderation_big, 
+  terms = c("bill_depth_centered", "bill_length_centered", "species")
+) |>
+  plot() +
+  theme_classic() +
+  theme(
+    legend.position = "bottom"
+  )
+```
+:::
+
+
+## All Together Now...
+
+Connecting the raw datapoints to the lines visually is a little tricker. We will have to break out of the default `plot()` method and plot these ourselves (like we did with `emmeans`!)
+
+```{r}
+predictions <- ggeffects::ggpredict(
+  m_moderation_big,
+  terms = c("bill_depth_centered", "bill_length_centered", "species")
+) |>
+  as_tibble() |>
+  mutate(
+    bill_length_centered = as.numeric(as.character(group)),
+    species = facet
+  )
+predictions
+```
+
+
+## All Together Now...
+
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4
+#| fig-align: center
+#| fig-format: png
+#| fig-dpi: 600
+predictions |>
+  ggplot() +
+  geom_ribbon(
+    aes(x = x, ymin = conf.low, ymax = conf.high, group = group, fill = bill_length_centered),
+    alpha = 0.15
+  ) +
+  geom_point(
+    data = penguins_cleaned,
+    aes(x = bill_depth_centered, y = body_mass_g,
+        color = bill_length_centered),
+    alpha = 0.6
+  ) +
+  geom_line(
+    aes(x = x, y = predicted, color = bill_length_centered, group = group),
+    linewidth = 1.2
+  ) +
+  facet_wrap(~ species) +
+  scale_color_viridis_c(
+    name = "Bill length (centered)",
+    breaks = sort(unique(predictions$bill_length_centered)) |> round(1),
+    aesthetics = c("color", "fill")
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
+```
+
+### Code
+```{r}
+#| eval: false
+predictions |>
+  ggplot() +
+  geom_ribbon(
+    aes(x = x, ymin = conf.low, ymax = conf.high, group = group, fill = bill_length_centered),
+    alpha = 0.15
+  ) +
+  geom_point(
+    data = penguins_cleaned,
+    aes(x = bill_depth_centered, y = body_mass_g,
+        color = bill_length_centered),
+    alpha = 0.6
+  ) +
+  geom_line(
+    aes(x = x, y = predicted, color = bill_length_centered, group = group),
+    linewidth = 1.2
+  ) +
+  facet_wrap(~ species) +
+  scale_color_viridis_c(
+    name = "Bill length (centered)",
+    breaks = sort(unique(predictions$bill_length_centered)) |> round(1),
+    aesthetics = c("color", "fill")
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
+```
+:::
+
+
+# Mediation
+
+## Mediation
+
+Mediation is the idea that there is some variable that plays an intermediary role in the causal process of the effect of X on Y.
+
+```{r}
+#| echo: false
+library(ggplot2)
+library(ggtext)
+
+mediation_plots <- function(x_name = "Predictor", m_name = "Mediator", y_name = "Outcome",
+                            x_sym = "x", m_sym = "m", y_sym = "y",
+                            txt_size = 3.8, lw = 0.7) {
+
+  lab <- function(name, sym) paste0(name, " <i>", sym, "</i>")
+
+  # box centers, shared width/height, all in data units
+  w <- 3.4; h <- 1.4
+  b <- data.frame(
+    cx = c(1.8, 5, 8.2), cy = c(0.7, 3.4, 0.7),
+    label = c(lab(x_name, x_sym), lab(m_name, m_sym), lab(y_name, y_sym))
+  )
+  b$xmin <- b$cx - w/2; b$xmax <- b$cx + w/2
+  b$ymin <- b$cy - h/2; b$ymax <- b$cy + h/2
+
+  arr <- arrow(length = unit(2.5, "mm"), type = "open")
+
+  draw_boxes <- function(df) list(
+    geom_rect(data = df, aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+              fill = "white", colour = "black", linewidth = lw),
+    geom_richtext(data = df, aes(x = cx, y = cy, label = label),
+                  fill = NA, label.colour = NA, size = txt_size)
+  )
+
+  base <- list(
+    coord_cartesian(xlim = c(0, 10), ylim = c(-0.2, 4.6), expand = FALSE),
+    theme_void(),
+    theme(plot.title = element_text(hjust = 0.5, size = 13, margin = margin(t = 6)),
+          plot.margin = margin(4, 4, 4, 4))
+  )
+  hat <- function(x, y, expr) annotate("text", x = x, y = y, label = expr,
+                                       parse = TRUE, size = txt_size + 0.6)
+
+  # Panel 1: X -> M -> Y plus direct path
+  e1 <- data.frame(
+    x    = c(2.3, 6.7, 3.5),
+    y    = c(1.4, 2.7, 0.7),
+    xend = c(3.6, 7.7, 6.5),
+    yend = c(2.7, 1.4, 0.7)
+  )
+  p1 <- ggplot() +
+    geom_segment(data = e1, aes(x = x, y = y, xend = xend, yend = yend),
+                 arrow = arr, linewidth = lw) +
+    draw_boxes(b) +
+    hat(2.4, 2.25, "hat(a)") + hat(7.6, 2.25, "hat(b)") +
+    hat(5, 1.15, "hat(c)*minute") +
+    labs(title = "Single Mediator Model") + base
+
+  # Panel 2: simple regression
+  p2 <- ggplot() +
+    geom_segment(aes(x = 3.5, y = 0.7, xend = 6.5, yend = 0.7),
+                 arrow = arr, linewidth = lw) +
+    draw_boxes(b[c(1, 3), ]) +
+    hat(5, 1.15, "hat(c)") +
+    labs(title = "Regression Model") + base
+
+  list(single = p1, regression = p2)
+}
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: false
+ps <- mediation_plots("Predictor", "Moderator", "Outcome")
+ps$single
+```
+
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+ps$regression
+```
+:::
+::::
+
+## Mediation
+
+We are usually interested in testing $ab$,
+
+$H_0$: $ab = 0$
+
+$H_1$: $ab \neq 0$,
+
+but the sampling distribution of $ab$ is not usually normal, so our typical testing procedures are not a match.
+
+We are going to review bootstrapping procedures today!
+
+
+## Bootstrapping
+
+The idea of bootstrapping is to let your sample represent the population, and then take many samples (from your sample), calculate some statistic on each sample, and examine the distribution of those calculated statistics.
+
+When we bootstrap, we sample **with replacement** from our dataset, and each time create a new bootstrapped dataset of **equal sample size** as our initial dataset.
+
+This means that some observations in our bootstrapped datasets may be duplicates of an observation---within the same dataset. This is OK, expected, and part of the sampling variation we are creating with this procedure!
+
+
+## Bootstrapping in R
+
+Just adding an ID for each penguin so its easier to see the sampling:
+
+```{r}
+penguins_cleaned <- penguins |>
+  drop_na(body_mass_g, bill_depth_mm, species) |>
+  mutate(
+    bill_depth_centered = bill_depth_mm - mean(bill_depth_mm),
+    bill_length_centered = bill_length_mm - mean(bill_length_mm),
+    id = row_number()
+  ) |>
+  select(id, everything())
+penguins_cleaned
+```
+
+
+## Bootstrapping in R
+
+The `slice_sample(n, replace = FALSE)` function will sample rows from the dataset. Swap to `replace = TRUE` for bootstrapping.
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+n_bootstraps <- 5
+bootstraps <- tibble(
+  bootstrap_id = 1:n_bootstraps
+) |>
+  mutate(
+    bootstrap = map(
+      bootstrap_id,
+      \(bootstrap_id) penguins_cleaned |>
+        slice_sample(n = nrow(penguins_cleaned), replace = TRUE)
+    )
+  )
+
+bootstraps
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+bootstraps |>
+  pluck("bootstrap", 1)
+
+bootstraps |>
+  pluck("bootstrap", 2)
+```
+:::
+::::
+
+
+## Bootstrapping in R
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+bootstrapped_means <- bootstraps |>
+  mutate(
+    bootstrap_mean = map_dbl(bootstrap, \(bootstrap) mean(bootstrap$bill_depth_mm))
+  )
+bootstrapped_means
+```
+:::
+
+::: {.column width="50%"}
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+bootstrapped_means |>
+  ggplot(aes(x = bootstrap_mean)) +
+  geom_histogram(binwidth = .025)
+```
+
+### Code
+```{r}
+#| eval: false
+bootstrapped_means |>
+  ggplot(aes(x = bootstrap_mean)) +
+  geom_histogram(binwidth = .025)
+```
+:::
+
+:::
+::::
+
+
+## Bootstrapping in R
+
+:::: {.columns}
+::: {.column width="50%"}
+Increasing the number of bootstraps:
+```{r}
+n_bootstraps <- 2000
+bootstraps <- tibble(
+  bootstrap_id = 1:n_bootstraps
+) |>
+  mutate(
+    bootstrap = map(
+      bootstrap_id,
+      \(bootstrap_id) penguins_cleaned |>
+        slice_sample(n = nrow(penguins_cleaned), replace = TRUE)
+    ),
+    bootstrap_mean = map_dbl(bootstrap, \(bootstrap) mean(bootstrap$bill_depth_mm))
+  )
+
+bootstraps
+```
+:::
+
+::: {.column width="50%"}
+::: {.panel-tabset}
+### Plot
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 4
+#| fig-align: center
+full_data_mean <- mean(penguins_cleaned$bill_depth_mm)
+full_data_ci95_lower <- t.test(penguins_cleaned$bill_depth_mm) |>
+  pluck("conf.int", 1)
+full_data_ci95_upper <- t.test(penguins_cleaned$bill_depth_mm) |>
+  pluck("conf.int", 2)
+
+full_data_stats <- tibble(
+  label = c("Mean", "Lower 95% CI", "Upper 95% CI") |> paste("Full Data", ... = _),
+  stat = c(full_data_mean, full_data_ci95_lower, full_data_ci95_upper)
+)
+
+bootstraps |>
+  mutate(
+    in_middle_95 = between(
+      bootstrap_mean, 
+      quantile(bootstrap_mean, .025), 
+      quantile(bootstrap_mean, .975)
+    )
+  ) |>
+  ggplot(aes(x = bootstrap_mean, fill = in_middle_95)) +
+  geom_histogram(binwidth = .02) +
+  geomtextpath::geom_textvline(
+    data = full_data_stats,
+    aes(xintercept = stat, label = label)
+  ) +
+  theme_classic()
+```
+
+### Code
+```{r}
+#| eval: false
+full_data_mean <- mean(penguins_cleaned$bill_depth_mm)
+full_data_ci95_lower <- t.test(penguins_cleaned$bill_depth_mm) |>
+  pluck("conf.int", 1)
+full_data_ci95_upper <- t.test(penguins_cleaned$bill_depth_mm) |>
+  pluck("conf.int", 2)
+
+full_data_stats <- tibble(
+  label = c("Mean", "Lower 95% CI", "Upper 95% CI") |> paste("Full Data", ... = _),
+  stat = c(full_data_mean, full_data_ci95_lower, full_data_ci95_upper)
+)
+
+bootstraps |>
+  mutate(
+    in_middle_95 = between(
+      bootstrap_mean, 
+      quantile(bootstrap_mean, .025), 
+      quantile(bootstrap_mean, .975)
+    )
+  ) |>
+  ggplot(aes(x = bootstrap_mean, fill = in_middle_95)) +
+  geom_histogram(binwidth = .02) +
+  geomtextpath::geom_textvline(
+    data = full_data_stats,
+    aes(xintercept = stat, label = label)
+  ) +
+  theme_classic()
+```
+:::
+
+:::
+::::
+
+
+## Mediation Example
+
+::: {style="font-size:80%"}
+Suppose you are a researcher studying the effects of holiday gift-giving. You've seen results that there is a positive effect of gift-wrapping effort on how much the receiver likes the gift, but you think there's more to the story: you think that this relationship takes a causal path through *how thoughful the receiver perceives the wrapping*, that perceived thoughtfulness explains *how* gift wrapping effort relates to receiver happiness.
+:::
+
+```{r}
+gift_wrapping <- read_csv(here::here("lab", "data", "lab_15", "gift_wrapping_data.csv"))
+gift_wrapping
+```
+
+
+## Mediation Example
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| echo: false
+ps <- mediation_plots("Gift wrapping effort", "Perceived thoughtfulness", "Receiver's happiness")
+ps$single
+```
+
+:::
+
+::: {.column width="50%"}
+```{r}
+#| echo: false
+ps$regression
+```
+:::
+::::
+
+
+## Recoding Variables
+
+Our dataset came in with some seven-point Likert-style character variables. Let's recode them into numeric variables so we can use them as numeric variables in our analysis.
+
+The `replace_values(x, to = NULL, from = NULL)` function allows us to specify `to` and `from` arguments with labels and new values. 
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+coding_key_thoughtfulness <- tribble(
+  ~old, ~new,
+  "Not at all thoughtful", 1,
+  "Slightly thoughtful", 2,
+  "Somewhat thoughtful", 3,
+  "Moderately thoughtful", 4,
+  "Very thoughtful", 5,
+  "Extremely thoughtful", 6,
+  "Completely thoughtful", 7
+)
+coding_key_thoughtfulness
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+gift_wrapping |>
+  mutate(
+    perceived_thoughtfulness_num = recode_values(
+      perceived_thoughtfulness,
+      from = coding_key_thoughtfulness$old,
+      to = coding_key_thoughtfulness$new
+    )
+  ) |>
+  select(starts_with("perceived_"))
+```
+
+:::
+::::
+
+
+## Recoding Variables
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+coding_key_thoughtfulness <- tribble(
+  ~old, ~new,
+  "Not at all thoughtful", 1,
+  "Slightly thoughtful", 2,
+  "Somewhat thoughtful", 3,
+  "Moderately thoughtful", 4,
+  "Very thoughtful", 5,
+  "Extremely thoughtful", 6,
+  "Completely thoughtful", 7
+)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+coding_key_happiness <- tribble(
+  ~old, ~new,
+  "Extremely unhappy", 1,
+  "Moderately unhappy", 2,
+  "Slightly unhappy", 3,
+  "Neither happy nor unhappy", 4,
+  "Slightly happy", 5,
+  "Moderately happy", 6,
+  "Extremely happy", 7
+)
+```
+:::
+::::
+
+```{r}
+gift_wrapping_cleaned <- gift_wrapping |>
+  mutate(
+    perceived_thoughtfulness_num = recode_values(
+      perceived_thoughtfulness,
+      from = coding_key_thoughtfulness$old,
+      to = coding_key_thoughtfulness$new
+    ),
+    receiver_happiness_num = recode_values(
+      receiver_happiness,
+      from = coding_key_happiness$old,
+      to = coding_key_happiness$new
+    )
+  ) |>
+  select(id, giver_wrapping_effort, perceived_thoughtfulness_num, receiver_happiness_num)
+gift_wrapping_cleaned
+```
+
+
+
+## Mediation in R
+
+We can do mediation in R with the `mediate()` function from the `mediation` package!
+
+```{r}
+# install.packages("mediation")
+```
+
+
+First, we need to estimate two models:
+
+:::: {.columns}
+::: {.column width="50%"}
+1. `x` predicting `m`
+
+```{r}
+lm_xm <- lm(perceived_thoughtfulness_num ~ giver_wrapping_effort,
+            data = gift_wrapping_cleaned)
+```
+:::
+
+::: {.column width="50%"}
+2. `x` and `m` predicting `y`
+
+```{r}
+lm_xmy <- lm(receiver_happiness_num ~ giver_wrapping_effort + perceived_thoughtfulness_num,
+            data = gift_wrapping_cleaned)
+```
+:::
+::::
+
+
+## Mediation in R
+
+Then we can specify the `mediate()` function.
+
+`mediate(model.m, model.y, sims = 1000, boot = FALSE, mediator, treat)`
+
+::: subpoint
+○ `model.m` = the model object using `x` to predict `m`
+:::
+
+::: subpoint
+○ `model.y` = the model object using `x` and `m` to predict `y`
+:::
+
+::: subpoint
+○ `sims` = the number of bootstraps to draw
+:::
+
+::: subpoint
+○ `boot` = defaults to `FALSE`, swap to `TRUE` for bootstrapping
+:::
+
+::: subpoint
+○ `mediator` = character string of `m` mediator name
+:::
+
+::: subpoint
+○ `treat` = character string of `x` predictor name
+:::
+
+
+
+## Mediation in R
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+med <- mediation::mediate(
+  model.m = lm_xm,
+  model.y = lm_xmy,
+  sims = 1000,
+  boot = TRUE,
+  mediator = "perceived_thoughtfulness_num",
+  treat = "giver_wrapping_effort"
+)
+summary(med)
+```
+:::
+
+::: {.column width="50%"}
+::: subpoint
+○ `ACME` = the indirect effect (path through perceived thoughtfulness)
+:::
+
+::: subpoint
+○ `ADE` = the direct effect (from wrapping effort to receiver happiness)
+:::
+
+::: subpoint
+○ `Total Effect` = total effect of wrapping effort on receiver happiness, `ACME + ADE`
+:::
+
+::: subpoint
+○ `Prop. Mediated` = proportion of total effect from indirect effect, `ACME / Total Effect`
+:::
+
+:::
+::::
+
+
+
+# Logistic Regression
+
+## Generalized Linear Model
+
+So far, we've worked with continuous outcomes through the General Linear Model
+
+$$y_i = \beta_0 + \beta_1 x_{1i} + \beta_2 x_{1i} + ... + \beta_p x_{pi} + \epsilon_i$$
+
+But the General Linear Model is just a special case of the General**ized** Linear Model, which allows for a **link function** on the outcome, changing the relationship between $y$ and its predictors from linear to nonlinear.
+
+$$
+\begin{aligned}
+f(y_i) &= \beta_0 + \beta_1 x_{1i} + \beta_2 x_{1i} + ... + \beta_p x_{pi} + \epsilon_i \\
+y_i &= f^{-1}(\beta_0 + \beta_1 x_{1i} + \beta_2 x_{1i} + ... + \beta_p x_{pi} + \epsilon_i)
+\end{aligned}
+$$
+
+::: subpoint
+○ $f(x)$: some function applied to $x$
+
+::: subsubpoint
+○ for the General Linear Model, this is just the identity function: $f(x) = x$
+:::
+:::
+
+::: subpoint
+○ $f^{-1}(x)$: the inverse of the function $f(x)$
+:::
+
+
+## Logistic Regression
+
+Logistic regression is a popular form of the generalized linear model for binary outcomes.
+
+Uses the **logit** transformation to go from probability to log-odds.
+
+$$
+\mathrm{ln}(\frac{\mathrm{P}}{1 - \mathrm{P}}) = \beta_0 + \beta_1 x_{1i} + \beta_2 x_{1i} + ... + \beta_p x_{pi}
+$$
+
+No residual!
+
+
+## Log-Odds in R
+
+```{r}
+probs <- c(0, 0.01, 0.3, 0.5, 0.7, 0.99, 1)
+
+odds <- probs / (1 - probs)
+odds
+
+log_odds <- log(odds)
+log_odds
+
+qlogis(probs)
+
+plogis(qlogis(probs))
+```
+
+`qlogis(p)`: probabilities to log-odds
+
+`plogis(log_odds)`: log-odds to probabilities
+
+
+## Logistic Regression in R
+
+Are gifts more likely to have been small or large based on the effort put into wrapping them?
+
+```{r}
+glm_gifts <- glm(
+  large_gift ~ giver_wrapping_effort,
+  data = gift_wrapping,
+  family = "binomial"
+)
+summary(glm_gifts)
+```
+
+
+
 
 
 ## Lab 15 Assignment
