@@ -22,7 +22,7 @@ format:
         };
         </script>
 params:
-  v0: true 
+  v0: false 
 editor: source
 ---
 
@@ -140,10 +140,45 @@ html_output <- function(lines, highlight = NULL, label = NULL, color = my_orange
 }
 ```
 
+
+## CIOS Time!
+
+::::: {.centering}
+::: columns
+
+:::: {.column width="50%"}
+
+
+![](../../Figs/lectureqr.png){fig-align="center" width="65%"}
+
+[For Lecture](https://SmartEvals.com/qr.aspx?0.305722.0.0.60606810.10065674.0E67C.411&sr=1){style="display:block; text-align:center;"}
+::::
+
+
+:::: {.column width="50%"}
+
+![](../../Figs/labqr.png){fig-align="center" width="65%"}
+
+[For Lab](https://SmartEvals.com/qr.aspx?0.305722.0.0.60606811.7780962.2168F.411&sr=1){style="display:block; text-align:center;"}
+
+::::
+
+::: 
+
+:::::
+
+Please do these! The feedback is helpful for Jess and I to learn from as we teach new students in the future, and for the college to evaluate our teaching!
+
+## Final Exam Prep
+
+- Final exam is **Tuesday December 15 at 2:40pm** (correction from syllabus, which listed Monday December 14)
+- We will have a review session next Tuesday
+- Same format as previous exams
+- I will prep a few practice questions to help you study
+
 ## Polynomial Regression
 
 
-::: {style="font-size: 0.7em;"}
 
 
 Polynomial equations:
@@ -158,7 +193,19 @@ $$\begin{aligned}
 - Always include all "lower order" terms
 - A polynomial of order $p$ has $(p-1)$ bends or inflections 
 
-$p = 1$ has no bends (straight line)
+What would it mean to "leave out the lowest order term ($b_1 x$) if $p > 1$?
+
+- [$b_1 = 0$]{.answer .fragment .content-visible unless-meta="params.v0"}
+
+
+## Different $p$'s
+
+
+::: {style="font-size: 0.725em;"}
+
+Linear model: 
+
+- $p = 1$ has no bends (straight line)
 
 Quadratic polynomial:
 
@@ -167,6 +214,14 @@ Quadratic polynomial:
 - $b_2 > 0$: curve is concave up
 - $b_2 < 0$: curve is concave down
 
+Cubic polynomial:
+
+- Two bends
+- $b_3$: cubic polynomial
+- $b_3 > 0$: Increasing before first and after second bend
+- $b_2 < 0$: Decreasing before first and after second bend
+
+
 :::
 
 ## Quadratic Model Viz
@@ -174,26 +229,29 @@ Quadratic polynomial:
 ```{r}
 #| fig-width: 11
 #| fig-height: 5.5
+pars <- expand.grid(b1 = c(0, 1), b2 = c(-1, 1))
+pars$b0 <- 0
 
-quad_dat <- data.frame(x = seq(-2, 2, by = .01))
-quad_dat <- rbind(
-  data.frame(x = quad_dat$x, y = quad_dat$x^2,     type = "concave up"),
-  data.frame(x = quad_dat$x, y = 4 - quad_dat$x^2, type = "concave down")
-)
+lab_fac <- function(d) {
+  d |> mutate(
+    row = factor(paste0("b[1] == ", b1), levels = c("b[1] == 0", "b[1] == 1")),
+    col = factor(paste0("b[2] == ", b2), levels = c("b[2] == -1", "b[2] == 1"))
+  )
+}
 
-# Replaces the tikz overlay nodes: one label per facet
-quad_labs <- data.frame(type = c("concave down", "concave up"),
-                        x = 0, y = 3,
-                        label = c("b[2] == -1", "b[2] == 1"))
+quad_dat <- pars |> 
+  crossing(x = seq(-4, 4, by = .01)) |>    # curve now computed out to ±4
+  mutate(y = b0 + b1 * x + b2 * x^2) |> 
+  lab_fac()
 
 ggplot(quad_dat, aes(x, y)) + 
+  geom_vline(xintercept = 0, col = "grey80") +
   geom_line(col = my_blue, linewidth = 2) + 
-  geom_text(data = quad_labs, aes(label = label), parse = TRUE, 
-            col = my_blue, size = 11) +
-  facet_wrap(~type) + 
+  facet_grid(row ~ col, labeller = label_parsed) + 
+  coord_cartesian(xlim = c(-4, 4), ylim = c(-6, 6)) +   # keep this window
   theme_minimal(base_size = 18) + 
   labs(x = "", y = "") + 
-  theme(strip.text.x = element_text(size = 22))
+  theme(strip.text = element_text(size = 22))
 ```
 
 
