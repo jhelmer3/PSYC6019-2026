@@ -1095,7 +1095,7 @@ ps$regression
 
 Our dataset came in with some seven-point Likert-style character variables. Let's recode them into numeric variables so we can use them as numeric variables in our analysis.
 
-The `replace_values(x, to = NULL, from = NULL)` function allows us to specify `to` and `from` arguments with labels and new values. 
+The `recode_values(x, to = NULL, from = NULL)` function allows us to specify `to` and `from` arguments with labels and new values. 
 
 :::: {.columns}
 ::: {.column width="50%"}
@@ -1182,6 +1182,94 @@ gift_wrapping_cleaned <- gift_wrapping |>
   select(id, giver_wrapping_effort, perceived_thoughtfulness_num, receiver_happiness_num)
 gift_wrapping_cleaned
 ```
+
+## Recoding and Replacing
+
+There are three great way of changing old values to new values. They share similar syntax options, but here are cases where you might want to choose each:
+
+:::: {.columns style="font-size:85%"}
+::: {.column width="33%"}
+### `recode_values()`
+
+When you want to create an entirely new vector
+
+Can also be specified as:
+
+```{r}
+#| eval: false
+data |>
+  mutate(
+    x = recode_values(
+      x,
+      "old_value" ~ "new_value",
+      "another_old" ~ "another_new",
+      default = "some_default_value"
+    )
+  )
+```
+
+**Resulting data type can differ from original (still must be the same within column).**
+:::
+
+::: {.column width="33%"}
+### `replace_values()`
+
+When you want to partially update a vector. Helpful for combining categories. If `data$color` was
+
+```{r}
+#| echo: false
+c("red", "reddish", "blue", "pink", "purple", "lavender")
+```
+
+You could do:
+
+```{r}
+#| eval: false
+data |>
+  mutate(
+    color_family = replace_values(
+      color,
+      "reddish" ~ "red",
+      "lavender" ~ "purple"
+    )
+  )
+```
+
+And the originals would be maintained.
+
+**Resulting data type must be same as original.**
+
+:::
+
+::: {.column width="33%"}
+### `case_when()`
+
+When your recoding depends on some conditional statement, such as binning numbers or combining logic across columns. If `data$score` was
+
+```{r}
+#| echo: false
+c(95, 82, 71, 64, 48, 30)
+```
+
+You could do:
+
+```{r}
+#| eval: false
+data |>
+  mutate(
+    grade = case_when(
+      score >= 90 ~ "A",
+      score >= 80 ~ "B",
+      score >= 70 ~ "C",
+      score >= 60 ~ "D",
+      .default = "F"
+    )
+  )
+```
+
+And each row gets the first condition it satisfies.
+:::
+::::
 
 
 

@@ -36,6 +36,14 @@ list(
     qmd_out(lab_15_slides_qmd)
   }, format = "file"),
   
+  tar_target(lab_15_activity_key_qmd,
+             "lab/activities/activity-keys/lab_15_activity_key.qmd",
+             format = "file"),
+  tar_target(lab_15_activity_key, {
+    quarto::quarto_render(lab_15_activity_key_qmd)
+    qmd_out(lab_15_activity_key_qmd)
+  }, format = "file"),
+  
   ## lab 14
   tar_target(lab_14_slides_qmd, 
              "lab/slides/lab_14.qmd", 
