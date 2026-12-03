@@ -225,24 +225,28 @@ Goal: predict voting intentions from demographics
 
 ## Voting Data
 
+
+::: {style="font-size: 0.7em;"}
+
 For this analysis, we will only include survey participants who responded "Yes" or "No". We will also omit the small number of cases with missing data on the `vote`, `education`, or `statusquo` variables. Now there are 1747 observations
+
+- Education has three levels: `P` = Primary, `S` = Secondary, `PS` = Post-secondary
 
 ```{r}
 options(width = 75)
 ```
 
-::: {style="font-size: 0.7em;"}
 
 ```{r}
 #| echo: true
 
 data(Chile, package = "carData")
-Chile <- Chile %>%
+Chile <- Chile |>
   filter(!is.na(education) & !is.na(statusquo) & 
-           vote %in% c("Y", "N")) %>%
+           vote %in% c("Y", "N")) |>
   mutate(voteYN = factor(vote),
-         vote = as.numeric(vote == "Y")) %>%
-  as_tibble
+         vote = as.numeric(vote == "Y")) |>
+  as_tibble()
 Chile
 ```
 
@@ -958,9 +962,11 @@ Other considerations
 
 ## Model Comparison
 
+::: {style="font-size: 0.8em;"}
+
+
 We can also compare the fit of the two models to determine whether to keep `education` as a predictor
 
-::: {style="font-size: 0.85em;"}
 
 ```{r}
 #| echo: true
@@ -968,7 +974,7 @@ We can also compare the fit of the two models to determine whether to keep `educ
 anova(glm1, glm2, test = "LRT")
 ```
 
-:::
+
 
 ```{r}
 a12  <- anova(glm1, glm2, test = "LRT")
@@ -978,6 +984,12 @@ chi12 <- a12$Deviance[2]; df12 <- a12$Df[2]; p12 <- a12$`Pr(>Chi)`[2]
 [`anova()` can take two models for comparison]{style="color: #FF7F00;"}
 
 $\chi^2(\text{dif}, `r df12`) = `r f(chi12, 3)`, p `r fp(p12)`$, which `r if (p12 < .05) "indicates significantly better fit in" else "does not indicate significantly better fit for"` the model with both `statusquo` and `education` as predictors over the model with only `statusquo` as a predictor  
+
+- Why is $df = 2$ for a model that dropped `education`?
+
+[`education` has three dummy coded levels so dropping it drops two coefficients (parameters)]{.answer .fragment .content-visible unless-meta="params.v0"}
+
+:::
 
 ## Information Criteria
 

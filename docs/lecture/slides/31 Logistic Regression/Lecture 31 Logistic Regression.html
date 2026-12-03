@@ -6,8 +6,8 @@
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.10.18">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.19">
 
   <meta name="author" content="Mark Himmelstein">
   <title>PSYC 6019 – Lecture 31: Logistic Regression</title>
@@ -324,16 +324,19 @@ Mark Himmelstein
 </section>
 <section id="voting-data" class="slide level2">
 <h2>Voting Data</h2>
-<p>For this analysis, we will only include survey participants who responded “Yes” or “No”. We will also omit the small number of cases with missing data on the <code>vote</code>, <code>education</code>, or <code>statusquo</code> variables. Now there are 1747 observations</p>
 <div style="font-size: 0.7em;">
+<p>For this analysis, we will only include survey participants who responded “Yes” or “No”. We will also omit the small number of cases with missing data on the <code>vote</code>, <code>education</code>, or <code>statusquo</code> variables. Now there are 1747 observations</p>
+<ul>
+<li>Education has three levels: <code>P</code> = Primary, <code>S</code> = Secondary, <code>PS</code> = Post-secondary</li>
+</ul>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="fu">data</span>(Chile, <span class="at">package =</span> <span class="st">"carData"</span>)</span>
-<span id="cb1-2"><a aria-label="2"></a>Chile <span class="ot">&lt;-</span> Chile <span class="sc">%&gt;%</span></span>
+<span id="cb1-2"><a aria-label="2"></a>Chile <span class="ot">&lt;-</span> Chile <span class="sc">|&gt;</span></span>
 <span id="cb1-3"><a aria-label="3"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(education) <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(statusquo) <span class="sc">&amp;</span> </span>
-<span id="cb1-4"><a aria-label="4"></a>           vote <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Y"</span>, <span class="st">"N"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-4"><a aria-label="4"></a>           vote <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Y"</span>, <span class="st">"N"</span>)) <span class="sc">|&gt;</span></span>
 <span id="cb1-5"><a aria-label="5"></a>  <span class="fu">mutate</span>(<span class="at">voteYN =</span> <span class="fu">factor</span>(vote),</span>
-<span id="cb1-6"><a aria-label="6"></a>         <span class="at">vote =</span> <span class="fu">as.numeric</span>(vote <span class="sc">==</span> <span class="st">"Y"</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb1-7"><a aria-label="7"></a>  as_tibble</span>
+<span id="cb1-6"><a aria-label="6"></a>         <span class="at">vote =</span> <span class="fu">as.numeric</span>(vote <span class="sc">==</span> <span class="st">"Y"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb1-7"><a aria-label="7"></a>  <span class="fu">as_tibble</span>()</span>
 <span id="cb1-8"><a aria-label="8"></a>Chile</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a aria-label="1"></a><span class="co"># A tibble: 1,747 × 9</span></span>
@@ -874,8 +877,8 @@ Model 1 Deviance: 752.04<br>
 </section>
 <section id="model-comparison-1" class="slide level2">
 <h2>Model Comparison</h2>
+<div style="font-size: 0.8em;">
 <p>We can also compare the fit of the two models to determine whether to keep <code>education</code> as a predictor</p>
-<div style="font-size: 0.85em;">
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a aria-label="1"></a><span class="fu">anova</span>(glm1, glm2, <span class="at">test =</span> <span class="st">"LRT"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -891,9 +894,13 @@ Model 1 Deviance: 752.04<br>
 <span id="cb18-10"><a aria-label="10"></a><span class="ex">0</span> <span class="st">'***'</span> 0.001 <span class="st">'**'</span> 0.01 <span class="st">'*'</span> 0.05 <span class="st">'.'</span> 0.1 <span class="st">' '</span> 1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
-</div>
 <p><span style="color: #FF7F00;"><code>anova()</code> can take two models for comparison</span></p>
 <p><span class="math inline">\(\chi^2(\text{dif}, 2) = 20.376, p &lt; .001\)</span>, which indicates significantly better fit in the model with both <code>statusquo</code> and <code>education</code> as predictors over the model with only <code>statusquo</code> as a predictor</p>
+<ul>
+<li>Why is <span class="math inline">\(df = 2\)</span> for a model that dropped <code>education</code>?</li>
+</ul>
+<p><span class="answer fragment" data-unless-meta="params.v0"><code>education</code> has three dummy coded levels so dropping it drops two coefficients (parameters)</span></p>
+</div>
 </section>
 <section id="information-criteria" class="slide level2">
 <h2>Information Criteria</h2>
