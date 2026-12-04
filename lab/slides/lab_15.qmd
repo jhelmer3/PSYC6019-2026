@@ -51,14 +51,16 @@ options(width = 150)
 $$ y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \beta_3 (x_iz_i) + \epsilon $$
 
 ::: subpoint
-○ $xz$: $x$ and $z$ multiplied together for each observation
+○ $x_iz_i$: $x$ and $z$ multiplied together for each observation
 :::
 
 ::: subpoint
 ○ $\beta_3$: the interaction effect slope
 :::
 
+::: fragment
 We generally want to *center* the interacting variables if they are continuous
+:::
 
 
 ## Penguins Example
@@ -167,8 +169,11 @@ But what if the effect of bill depth varied by penguin species?
 
 We can allow for this by adding a **moderation term** estimating the interaction between bill depth and species.
 
+::: fragment
 $$\text{body mass}_i = \beta_0 + \beta_1\text{bill depth}_i + \beta_2\text{species}_i + \beta_3(\text{bill depth}_i \times \text{species}_i) + \epsilon_i$$
+:::
 
+::: fragment
 Alternatively, and more explicitly showing that we are letting the effect of bill depth to vary over species, we can write:
 
 $$\text{body mass}_i = \beta_0  + \beta_2\text{species}_i + \beta_1\text{bill depth}_i + \beta_3(\text{bill depth}_i \times \text{species}_i) + \epsilon_i$$
@@ -180,6 +185,7 @@ $$\text{body mass}_i = \beta_0  + \beta_2\text{species}_i +  \text{bill depth}_i
 
 ::: subpoint
 ○ $\beta_3$: the change in the slope for $\text{bill depth}$ when $\text{species} \neq 0$
+:::
 :::
 
 
@@ -230,10 +236,12 @@ With the centered version, the intercept is now the estimated value of body mass
 
 Adding a linear-by-linear moderation between two variables with `lm()` is very simple. We just need to swap the `+` between the variables to `*`, and it will estimate both the main effects and the interaction.
 
+::: fragment
 ```{r}
 m_moderation <- lm(body_mass_g ~ bill_depth_centered * species, data = penguins_cleaned)
 summary(m_moderation)
 ```
+:::
 
 
 ## Moderation in R
@@ -248,7 +256,7 @@ gtsummary::tbl_regression(m_moderation, intercept = TRUE)
 ::: {.column width="50%" style="font-size:85%"}
 The expected body mass for Adelie penguins of average bill depth is `r coef(m_moderation)["(Intercept)"] |> round(2)` g.
 
-For Adelie penguins, an increase of one mm in bill_depth is associated with an increase of `r coef(m_moderation)["bill_depth_centered"] |> round(2)` in body mass.
+For Adelie penguins, an increase of one mm in bill_depth is associated with an increase of `r coef(m_moderation)["bill_depth_centered"] |> round(2)` g body mass.
 
 Compared to Adelie penguins, Gentoo penguins are expected to have `r coef(m_moderation)["speciesGentoo"] |> round(2)` g larger body masses, when bill depth is at its average.
 
@@ -271,25 +279,24 @@ We can use `ggeffects::ggpredict()`'s plotting capabilities to help us visualize
 #| fig-height: 4
 #| fig-align: center
 ggeffects::ggpredict(
-  m_moderation, 
+  m_centered, 
   terms = c("bill_depth_centered", "species")
 ) |>
   plot() +
-  labs(title = "Moderation Effect Model")
+  labs(title = "No-Moderation Effect Model")
 ```
 
 ### Code
 ```{r}
 #| eval: false
 ggeffects::ggpredict(
-  m_moderation, 
+  m_centered, 
   terms = c("bill_depth_centered", "species")
 ) |>
   plot() +
-  labs(title = "Moderation Effect Model")
+  labs(title = "No-Moderation Effect Model")
 ```
 :::
-
 :::
 
 ::: {.column width="50%"}
@@ -301,25 +308,24 @@ ggeffects::ggpredict(
 #| fig-height: 4
 #| fig-align: center
 ggeffects::ggpredict(
-  m_centered, 
+  m_moderation, 
   terms = c("bill_depth_centered", "species")
 ) |>
   plot() +
-  labs(title = "No-Moderation Effect Model")
+  labs(title = "Moderation Effect Model")
 ```
 
 ### Code
 ```{r}
 #| eval: false
 ggeffects::ggpredict(
-  m_centered, 
+  m_moderation, 
   terms = c("bill_depth_centered", "species")
 ) |>
   plot() +
-  labs(title = "No-Moderation Effect Model")
+  labs(title = "Moderation Effect Model")
 ```
 :::
-
 :::
 ::::
 
@@ -694,7 +700,7 @@ ggeffects::ggpredict(
 Connecting the raw datapoints to the simple slopes lines visually is a little trickier, because the lines no longer represent discrete categories. We will have to break out of the default `plot()` method and plot these ourselves (like we did with `emmeans`!)
 
 :::: {.columns}
-::: {.column width="50%"}
+::: {.column .fragment width="50%"}
 ```{r}
 predictions <- ggeffects::ggpredict(
   m_moderation, 
@@ -711,7 +717,7 @@ predictions <- ggeffects::ggpredict(
 ```
 :::
 
-::: {.column style="font-size:75%" width="50%"}
+::: {.column .fragment style="font-size:70%" width="50%"}
 ```{r}
 predictions
 ```
@@ -726,11 +732,12 @@ predictions
 ### Plot
 ```{r}
 #| echo: false
-#| fig-width: 4
-#| fig-height: 3
+#| fig-width: 7
+#| fig-height: 4.5
 #| fig-align: center
 #| fig-format: png
-#| fig-dpi: 400
+#| fig-dpi: 200
+#| out-width: "70%"
 predictions |>
   ggplot(aes(
     x = bill_depth_centered, 
@@ -878,7 +885,7 @@ summary(m_moderation_big)
 
 ## All Together Now...
 
-Connecting the raw datapoints to the lines visually is a little tricker. We will have to break out of the default `plot()` method and plot these ourselves (like we did with `emmeans`!)
+Setting up for our plot...
 
 :::: {.columns}
 ::: {.column width="50%"}
@@ -918,11 +925,12 @@ glimpse(predictions)
 ### Plot
 ```{r}
 #| echo: false
-#| fig-width: 6
-#| fig-height: 3
+#| fig-width: 10
+#| fig-height: 3.5
 #| fig-align: center
 #| fig-format: png
-#| fig-dpi: 300
+#| fig-dpi: 200
+#| out-width: "100%"
 predictions |>
   ggplot(aes(x = bill_depth_centered, group = bill_length_centered)) +
   geom_ribbon(
@@ -941,12 +949,17 @@ predictions |>
   ) +
   facet_wrap(~ species) +
   scale_color_viridis_c(
-    name = "Bill length (centered)",
+    name = "Bill Length (centered)",
     breaks = sort(unique(predictions$bill_length_centered)) |> round(1),
     aesthetics = c("color", "fill")
   ) +
+  guides(x = guide_axis("Bill Depth (centered)", cap = T),
+         y = guide_axis("Body Mass (g)", cap = T)) +
   theme_classic() +
-  theme(legend.position = "bottom")
+  theme(
+    legend.position = "bottom",
+    aspect.ratio = 1
+  )
 ```
 
 ### Code
@@ -970,12 +983,17 @@ predictions |>
   ) +
   facet_wrap(~ species) +
   scale_color_viridis_c(
-    name = "Bill length (centered)",
+    name = "Bill Length (centered)",
     breaks = sort(unique(predictions$bill_length_centered)) |> round(1),
     aesthetics = c("color", "fill")
   ) +
+  guides(x = guide_axis("Bill Depth (centered)", cap = T),
+         y = guide_axis("Body Mass (g)", cap = T)) +
   theme_classic() +
-  theme(legend.position = "bottom")
+  theme(
+    legend.position = "bottom",
+    aspect.ratio = 1
+  )
 ```
 :::
 
@@ -1058,8 +1076,8 @@ mediation_plots <- function(x_name = "Predictor", m_name = "Mediator", y_name = 
 #| fig-height: 3
 #| fig-width: 4.5
 #| fig-align: center
-ps <- mediation_plots("Predictor", "Moderator", "Outcome")
-ps$single
+ps <- mediation_plots("Predictor", "Mediator", "Outcome")
+ps$regression
 ```
 
 :::
@@ -1070,7 +1088,7 @@ ps$single
 #| fig-height: 3
 #| fig-width: 4.5
 #| fig-align: center
-ps$regression
+ps$single
 ```
 :::
 ::::
@@ -1328,8 +1346,9 @@ gift_wrapping
 #| echo: false
 #| fig-height: 3
 #| fig-width: 4.5
+#| fig-align: center
 ps <- mediation_plots("Gift wrapping effort", "Perceived thoughtfulness", "Receiver's happiness")
-ps$single
+ps$regression
 ```
 
 :::
@@ -1339,7 +1358,8 @@ ps$single
 #| echo: false
 #| fig-height: 3
 #| fig-width: 4.5
-ps$regression
+#| fig-align: center
+ps$single
 ```
 :::
 ::::
@@ -1347,12 +1367,13 @@ ps$regression
 
 ## Recoding Variables
 
+::: {style="font-size:80%"}
 Our dataset came in with some seven-point Likert character variables. Let's recode them into numeric variables so we can use them as numeric variables.
 
-The `recode_values(x, to = NULL, from = NULL)` function allows us to specify `to` and `from` arguments with labels and new values. 
+The `recode_values(x, from = NULL, to = NULL)` function allows us to specify `to` and `from` arguments with labels and new values. 
 
 :::: {.columns}
-::: {.column width="50%"}
+::: {.column .fragment width="50%"}
 ```{r}
 coding_key_thoughtfulness <- tribble(
   ~old, ~new,
@@ -1368,7 +1389,7 @@ coding_key_thoughtfulness
 ```
 :::
 
-::: {.column width="50%"}
+::: {.column .fragment width="50%"}
 ```{r}
 gift_wrapping |>
   mutate(
@@ -1384,8 +1405,12 @@ gift_wrapping |>
 :::
 ::::
 
+:::
+
 
 ## Recoding Variables
+
+::: {style="font-size:85%"}
 
 :::: {.columns}
 ::: {.column width="50%"}
@@ -1449,6 +1474,7 @@ gift_wrapping_cleaned |>
 :::
 ::::
 
+:::
 
 
 ## Recoding and Replacing
@@ -1666,15 +1692,15 @@ y_i &= f^{-1}(\beta_0 + \beta_1 x_{1i} + \beta_2 x_{1i} + ... + \beta_p x_{pi} +
 $$
 
 ::: subpoint
-○ $f(x)$: some function applied to $x$
+○ $f(y)$: some function applied to $y$
 
 ::: subsubpoint
-○ for the General Linear Model, this is just the identity function: $f(x) = x$
+○ for the General Linear Model, this is just the identity function: $f(y) = y$
 :::
 :::
 
 ::: subpoint
-○ $f^{-1}(x)$: the inverse of the function $f(x)$
+○ $f^{-1}(y)$: the inverse of the function $f(y)$
 :::
 
 
@@ -1838,6 +1864,7 @@ predictions_diff_scales |>
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high), 
               alpha = 0.3, fill = "steelblue") +
   facet_wrap("scale", scales = "free_y") +
+  labs(x = "Giver Wrapping Effort", y = "Predicted Value") +
   theme_classic()
 ```
 
@@ -1850,6 +1877,7 @@ predictions_diff_scales |>
   geom_ribbon(aes(ymin = conf.low, ymax = conf.high), 
               alpha = 0.3, fill = "steelblue") +
   facet_wrap("scale", scales = "free_y") +
+  labs(x = "Giver Wrapping Effort", y = "Predicted Value") +
   theme_classic()
 ```
 :::
@@ -2010,6 +2038,11 @@ Thank you everyone for a great semester! I will see you in the spring for Stat I
 
 Also, please fill out the CIOS! I would love your feedback on the course!
 
+<div>
+```{=html}
+<iframe class="slide-deck" src="https://jhelmer3.github.io/PSYC6019-2026/lecture/slides/28%20Polynomial%20Regression/Lecture%2028%20Polynomial%20Regression.html#/cios-time"></iframe>
+```
+</div>
 
 
 
