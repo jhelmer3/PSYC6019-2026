@@ -434,7 +434,7 @@ Example: wage data for men in 1988
 
 ```{r}
 dat <- read_dta("../../data/hours.dta")
-dat <- dat %>% filter(year == 1988) %>% dplyr::select(-year, -id, -kids)
+dat <- dat |> filter(year == 1988) |> dplyr::select(-year, -id, -kids)
 options(width = 90)
 ```
 
@@ -464,7 +464,7 @@ $$\widehat{\texttt{lnwg}} = b_0 + b_1\texttt{lnhr} + b_2\texttt{ageh} + b_3\text
 #| echo: true
 #| eval: false
 
-dat <- dat %>% 
+dat <- dat |> 
 mutate(lnhrC = lnhr - mean(lnhr), 
        agehC = ageh - mean(ageh))
 lm1 <- lm(lnwg ~ lnhrC  * agehC, dat)
@@ -477,7 +477,7 @@ summary(lm1)
 #| results: asis
 
 options(width = 90)
-dat <- dat %>% 
+dat <- dat |> 
   mutate(lnhrC = lnhr - mean(lnhr), 
          agehC = ageh - mean(ageh))
 lm1 <- lm(lnwg ~ lnhrC * agehC, dat)
@@ -537,9 +537,9 @@ lowz <- -sd(dat$agehC)
 d$"1SD above median age" <- (2.64 + .01 * highz) + (.18 + .04 * highz) * d$x
 d$"median age" <- (2.64 + .01 * medz) + (.18 + .04 * medz) * d$x
 d$"1SD below median age" <- (2.64 + .01 * lowz) + (.18 + .04 * lowz) * d$x
-d <- d %>% 
+d <- d |> 
   pivot_longer("1SD above median age":"1SD below median age", 
-               names_to = "level", values_to = "y") %>%
+               names_to = "level", values_to = "y") |>
   mutate(level = fct_relevel(level, "1SD above median age", after = 2))
 
 ggplot(d, aes(x, y, color = level, shape = level)) + 
@@ -659,12 +659,12 @@ In this example, the moderation effect is not significant (nor is the main effec
 d <- data.frame(x = seq(min(dat$lnhrC), max(dat$lnhrC), length = 266))
 d$"with disability" <- 2.63542 - .11476 + (.30708 - .20641) * d$x
 d$"without disability" <- 2.63542 + .30708 * d$x
-d <- d %>% 
+d <- d |> 
   pivot_longer(-x, names_to = "grp", values_to = "y")
 
 # Label the raw data with the same group names so lines, points, and the
 # on-plot labels all share one color mapping
-pts <- dat %>% 
+pts <- dat |> 
   mutate(grp = ifelse(disab == 1, "with disability", "without disability"))
 
 grp_cols <- c("without disability" = my_blue, "with disability" = my_purple)
