@@ -223,12 +223,14 @@ Jess Helmer
 </div>
 <p><span class="math display">\[ y_i = \beta_0 + \beta_1 x_i + \beta_2 z_i + \beta_3 (x_iz_i) + \epsilon \]</span></p>
 <div class="subpoint">
-<p>○ <span class="math inline">\(xz\)</span>: <span class="math inline">\(x\)</span> and <span class="math inline">\(z\)</span> multiplied together for each observation</p>
+<p>○ <span class="math inline">\(x_iz_i\)</span>: <span class="math inline">\(x\)</span> and <span class="math inline">\(z\)</span> multiplied together for each observation</p>
 </div>
 <div class="subpoint">
 <p>○ <span class="math inline">\(\beta_3\)</span>: the interaction effect slope</p>
 </div>
+<div class="fragment">
 <p>We generally want to <em>center</em> the interacting variables if they are continuous</p>
+</div>
 </section><section id="penguins-example" class="slide level2"><h2>Penguins Example</h2>
 <p>Last time, we built a multiple regression model of the effect of species and bill depth on penguin body mass.</p>
 <p><span class="math display">\[\text{body mass}_i = \beta_0 + \beta_1\text{bill depth}_i + \beta_2\text{species}_i + \epsilon_i\]</span></p>
@@ -336,7 +338,10 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
 </section><section id="penguins-example-3" class="slide level2"><h2>Penguins Example</h2>
 <p>But what if the effect of bill depth varied by penguin species?</p>
 <p>We can allow for this by adding a <strong>moderation term</strong> estimating the interaction between bill depth and species.</p>
+<div class="fragment">
 <p><span class="math display">\[\text{body mass}_i = \beta_0 + \beta_1\text{bill depth}_i + \beta_2\text{species}_i + \beta_3(\text{bill depth}_i \times \text{species}_i) + \epsilon_i\]</span></p>
+</div>
+<div class="fragment">
 <p>Alternatively, and more explicitly showing that we are letting the effect of bill depth to vary over species, we can write:</p>
 <p><span class="math display">\[\text{body mass}_i = \beta_0  + \beta_2\text{species}_i + \beta_1\text{bill depth}_i + \beta_3(\text{bill depth}_i \times \text{species}_i) + \epsilon_i\]</span> <span class="math display">\[\text{body mass}_i = \beta_0  + \beta_2\text{species}_i +  \text{bill depth}_i(\beta_1 + \beta_3 \text{species}_i) + \epsilon_i\]</span></p>
 <div class="subpoint">
@@ -344,6 +349,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 <div class="subpoint">
 <p>○ <span class="math inline">\(\beta_3\)</span>: the change in the slope for <span class="math inline">\(\text{bill depth}\)</span> when <span class="math inline">\(\text{species} \neq 0\)</span></p>
+</div>
 </div>
 </section><section id="penguins-example-4" class="slide level2"><h2>Penguins Example</h2>
 <p>Let’s start simple by only including a binary moderator: we will filter out Chinstrap penguins and only consider the differences between Adelie and Gentoo penguins. Let’s also go ahead and <strong>center</strong> (subtract out the mean) of bill depth.</p>
@@ -377,23 +383,23 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
 <span>        data <span class="op">=</span> <span class="va">penguins_cleaned</span><span class="op">)</span></span>
 <span><span class="fu">gtsummary</span><span class="fu">::</span><span class="fu"><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span><span class="va">m</span>, intercept <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="cdwejxijcf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#cdwejxijcf table {
+<div id="gjymbtzamb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#gjymbtzamb table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#cdwejxijcf thead, #cdwejxijcf tbody, #cdwejxijcf tfoot, #cdwejxijcf tr, #cdwejxijcf td, #cdwejxijcf th {
+#gjymbtzamb thead, #gjymbtzamb tbody, #gjymbtzamb tfoot, #gjymbtzamb tr, #gjymbtzamb td, #gjymbtzamb th {
   border-style: none;
 }
 
-#cdwejxijcf p {
+#gjymbtzamb p {
   margin: 0;
   padding: 0;
 }
 
-#cdwejxijcf .gt_table {
+#gjymbtzamb .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -419,12 +425,12 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-left-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_caption {
+#gjymbtzamb .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#cdwejxijcf .gt_title {
+#gjymbtzamb .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -436,7 +442,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-width: 0;
 }
 
-#cdwejxijcf .gt_subtitle {
+#gjymbtzamb .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -448,7 +454,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-top-width: 0;
 }
 
-#cdwejxijcf .gt_heading {
+#gjymbtzamb .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -460,13 +466,13 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_bottom_border {
+#gjymbtzamb .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_col_headings {
+#gjymbtzamb .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -481,7 +487,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_col_heading {
+#gjymbtzamb .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -501,7 +507,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   overflow-x: hidden;
 }
 
-#cdwejxijcf .gt_column_spanner_outer {
+#gjymbtzamb .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -513,15 +519,15 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 4px;
 }
 
-#cdwejxijcf .gt_column_spanner_outer:first-child {
+#gjymbtzamb .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#cdwejxijcf .gt_column_spanner_outer:last-child {
+#gjymbtzamb .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#cdwejxijcf .gt_column_spanner {
+#gjymbtzamb .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -533,11 +539,11 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   width: 100%;
 }
 
-#cdwejxijcf .gt_spanner_row {
+#gjymbtzamb .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#cdwejxijcf .gt_group_heading {
+#gjymbtzamb .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -563,7 +569,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   text-align: left;
 }
 
-#cdwejxijcf .gt_empty_group_heading {
+#gjymbtzamb .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -578,15 +584,15 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   vertical-align: middle;
 }
 
-#cdwejxijcf .gt_from_md > :first-child {
+#gjymbtzamb .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#cdwejxijcf .gt_from_md > :last-child {
+#gjymbtzamb .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#cdwejxijcf .gt_row {
+#gjymbtzamb .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -605,7 +611,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   overflow-x: hidden;
 }
 
-#cdwejxijcf .gt_stub {
+#gjymbtzamb .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -618,7 +624,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#cdwejxijcf .gt_stub_row_group {
+#gjymbtzamb .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -632,15 +638,15 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   vertical-align: top;
 }
 
-#cdwejxijcf .gt_row_group_first td {
+#gjymbtzamb .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#cdwejxijcf .gt_row_group_first th {
+#gjymbtzamb .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#cdwejxijcf .gt_summary_row {
+#gjymbtzamb .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -650,16 +656,16 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#cdwejxijcf .gt_first_summary_row {
+#gjymbtzamb .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_first_summary_row.thick {
+#gjymbtzamb .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#cdwejxijcf .gt_last_summary_row {
+#gjymbtzamb .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -669,7 +675,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_grand_summary_row {
+#gjymbtzamb .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -679,7 +685,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#cdwejxijcf .gt_first_grand_summary_row {
+#gjymbtzamb .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -689,7 +695,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-top-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_last_grand_summary_row_top {
+#gjymbtzamb .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -699,11 +705,11 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_striped {
+#gjymbtzamb .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#cdwejxijcf .gt_table_body {
+#gjymbtzamb .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -712,7 +718,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_footnotes {
+#gjymbtzamb .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -726,7 +732,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_footnote {
+#gjymbtzamb .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -735,7 +741,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#cdwejxijcf .gt_sourcenotes {
+#gjymbtzamb .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -749,7 +755,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#cdwejxijcf .gt_sourcenote {
+#gjymbtzamb .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -757,72 +763,72 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#cdwejxijcf .gt_left {
+#gjymbtzamb .gt_left {
   text-align: left;
 }
 
-#cdwejxijcf .gt_center {
+#gjymbtzamb .gt_center {
   text-align: center;
 }
 
-#cdwejxijcf .gt_right {
+#gjymbtzamb .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#cdwejxijcf .gt_font_normal {
+#gjymbtzamb .gt_font_normal {
   font-weight: normal;
 }
 
-#cdwejxijcf .gt_font_bold {
+#gjymbtzamb .gt_font_bold {
   font-weight: bold;
 }
 
-#cdwejxijcf .gt_font_italic {
+#gjymbtzamb .gt_font_italic {
   font-style: italic;
 }
 
-#cdwejxijcf .gt_super {
+#gjymbtzamb .gt_super {
   font-size: 65%;
 }
 
-#cdwejxijcf .gt_footnote_marks {
+#gjymbtzamb .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#cdwejxijcf .gt_asterisk {
+#gjymbtzamb .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#cdwejxijcf .gt_indent_1 {
+#gjymbtzamb .gt_indent_1 {
   text-indent: 5px;
 }
 
-#cdwejxijcf .gt_indent_2 {
+#gjymbtzamb .gt_indent_2 {
   text-indent: 10px;
 }
 
-#cdwejxijcf .gt_indent_3 {
+#gjymbtzamb .gt_indent_3 {
   text-indent: 15px;
 }
 
-#cdwejxijcf .gt_indent_4 {
+#gjymbtzamb .gt_indent_4 {
   text-indent: 20px;
 }
 
-#cdwejxijcf .gt_indent_5 {
+#gjymbtzamb .gt_indent_5 {
   text-indent: 25px;
 }
 
-#cdwejxijcf .katex-display {
+#gjymbtzamb .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#cdwejxijcf div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#gjymbtzamb div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -884,23 +890,23 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
 <span>                 data <span class="op">=</span> <span class="va">penguins_cleaned</span><span class="op">)</span></span>
 <span><span class="fu">gtsummary</span><span class="fu">::</span><span class="fu"><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span><span class="va">m_centered</span>, intercept <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="mypjkczlyt" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#mypjkczlyt table {
+<div id="rkcbfwonws" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#rkcbfwonws table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#mypjkczlyt thead, #mypjkczlyt tbody, #mypjkczlyt tfoot, #mypjkczlyt tr, #mypjkczlyt td, #mypjkczlyt th {
+#rkcbfwonws thead, #rkcbfwonws tbody, #rkcbfwonws tfoot, #rkcbfwonws tr, #rkcbfwonws td, #rkcbfwonws th {
   border-style: none;
 }
 
-#mypjkczlyt p {
+#rkcbfwonws p {
   margin: 0;
   padding: 0;
 }
 
-#mypjkczlyt .gt_table {
+#rkcbfwonws .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -926,12 +932,12 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-left-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_caption {
+#rkcbfwonws .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#mypjkczlyt .gt_title {
+#rkcbfwonws .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -943,7 +949,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-width: 0;
 }
 
-#mypjkczlyt .gt_subtitle {
+#rkcbfwonws .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -955,7 +961,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-top-width: 0;
 }
 
-#mypjkczlyt .gt_heading {
+#rkcbfwonws .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -967,13 +973,13 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_bottom_border {
+#rkcbfwonws .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_col_headings {
+#rkcbfwonws .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -988,7 +994,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_col_heading {
+#rkcbfwonws .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1008,7 +1014,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   overflow-x: hidden;
 }
 
-#mypjkczlyt .gt_column_spanner_outer {
+#rkcbfwonws .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1020,15 +1026,15 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 4px;
 }
 
-#mypjkczlyt .gt_column_spanner_outer:first-child {
+#rkcbfwonws .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#mypjkczlyt .gt_column_spanner_outer:last-child {
+#rkcbfwonws .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#mypjkczlyt .gt_column_spanner {
+#rkcbfwonws .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1040,11 +1046,11 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   width: 100%;
 }
 
-#mypjkczlyt .gt_spanner_row {
+#rkcbfwonws .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#mypjkczlyt .gt_group_heading {
+#rkcbfwonws .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1070,7 +1076,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   text-align: left;
 }
 
-#mypjkczlyt .gt_empty_group_heading {
+#rkcbfwonws .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1085,15 +1091,15 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   vertical-align: middle;
 }
 
-#mypjkczlyt .gt_from_md > :first-child {
+#rkcbfwonws .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#mypjkczlyt .gt_from_md > :last-child {
+#rkcbfwonws .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#mypjkczlyt .gt_row {
+#rkcbfwonws .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1112,7 +1118,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   overflow-x: hidden;
 }
 
-#mypjkczlyt .gt_stub {
+#rkcbfwonws .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1125,7 +1131,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#mypjkczlyt .gt_stub_row_group {
+#rkcbfwonws .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1139,15 +1145,15 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   vertical-align: top;
 }
 
-#mypjkczlyt .gt_row_group_first td {
+#rkcbfwonws .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#mypjkczlyt .gt_row_group_first th {
+#rkcbfwonws .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#mypjkczlyt .gt_summary_row {
+#rkcbfwonws .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1157,16 +1163,16 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#mypjkczlyt .gt_first_summary_row {
+#rkcbfwonws .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_first_summary_row.thick {
+#rkcbfwonws .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#mypjkczlyt .gt_last_summary_row {
+#rkcbfwonws .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1176,7 +1182,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_grand_summary_row {
+#rkcbfwonws .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1186,7 +1192,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#mypjkczlyt .gt_first_grand_summary_row {
+#rkcbfwonws .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1196,7 +1202,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-top-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_last_grand_summary_row_top {
+#rkcbfwonws .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1206,11 +1212,11 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_striped {
+#rkcbfwonws .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#mypjkczlyt .gt_table_body {
+#rkcbfwonws .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1219,7 +1225,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_footnotes {
+#rkcbfwonws .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1233,7 +1239,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_footnote {
+#rkcbfwonws .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1242,7 +1248,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#mypjkczlyt .gt_sourcenotes {
+#rkcbfwonws .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1256,7 +1262,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#mypjkczlyt .gt_sourcenote {
+#rkcbfwonws .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1264,72 +1270,72 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#mypjkczlyt .gt_left {
+#rkcbfwonws .gt_left {
   text-align: left;
 }
 
-#mypjkczlyt .gt_center {
+#rkcbfwonws .gt_center {
   text-align: center;
 }
 
-#mypjkczlyt .gt_right {
+#rkcbfwonws .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#mypjkczlyt .gt_font_normal {
+#rkcbfwonws .gt_font_normal {
   font-weight: normal;
 }
 
-#mypjkczlyt .gt_font_bold {
+#rkcbfwonws .gt_font_bold {
   font-weight: bold;
 }
 
-#mypjkczlyt .gt_font_italic {
+#rkcbfwonws .gt_font_italic {
   font-style: italic;
 }
 
-#mypjkczlyt .gt_super {
+#rkcbfwonws .gt_super {
   font-size: 65%;
 }
 
-#mypjkczlyt .gt_footnote_marks {
+#rkcbfwonws .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#mypjkczlyt .gt_asterisk {
+#rkcbfwonws .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#mypjkczlyt .gt_indent_1 {
+#rkcbfwonws .gt_indent_1 {
   text-indent: 5px;
 }
 
-#mypjkczlyt .gt_indent_2 {
+#rkcbfwonws .gt_indent_2 {
   text-indent: 10px;
 }
 
-#mypjkczlyt .gt_indent_3 {
+#rkcbfwonws .gt_indent_3 {
   text-indent: 15px;
 }
 
-#mypjkczlyt .gt_indent_4 {
+#rkcbfwonws .gt_indent_4 {
   text-indent: 20px;
 }
 
-#mypjkczlyt .gt_indent_5 {
+#rkcbfwonws .gt_indent_5 {
   text-indent: 25px;
 }
 
-#mypjkczlyt .katex-display {
+#rkcbfwonws .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#mypjkczlyt div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#rkcbfwonws div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1389,6 +1395,7 @@ F-statistic: 443.8 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
 <p>With the centered version, the intercept is now the estimated value of body mass for Adelie penguins of average bill depth.</p>
 </section><section id="moderation-in-r" class="slide level2"><h2>Moderation in R</h2>
 <p>Adding a linear-by-linear moderation between two variables with <code><a href="https://rdrr.io/r/stats/lm.html">lm()</a></code> is very simple. We just need to swap the <code>+</code> between the variables to <code>*</code>, and it will estimate both the main effects and the interaction.</p>
+<div class="fragment">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">m_moderation</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">body_mass_g</span> <span class="op">~</span> <span class="va">bill_depth_centered</span> <span class="op">*</span> <span class="va">species</span>, data <span class="op">=</span> <span class="va">penguins_cleaned</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">m_moderation</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1415,29 +1422,30 @@ Multiple R-squared:  0.8111,    Adjusted R-squared:  0.809
 F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 </div>
+</div>
 </section><section id="moderation-in-r-1" class="slide level2"><h2>Moderation in R</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">gtsummary</span><span class="fu">::</span><span class="fu"><a href="https://www.danieldsjoberg.com/gtsummary/reference/tbl_regression.html">tbl_regression</a></span><span class="op">(</span><span class="va">m_moderation</span>, intercept <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="obqqbxqiuo" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#obqqbxqiuo table {
+<div id="boxlhpggdk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#boxlhpggdk table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#obqqbxqiuo thead, #obqqbxqiuo tbody, #obqqbxqiuo tfoot, #obqqbxqiuo tr, #obqqbxqiuo td, #obqqbxqiuo th {
+#boxlhpggdk thead, #boxlhpggdk tbody, #boxlhpggdk tfoot, #boxlhpggdk tr, #boxlhpggdk td, #boxlhpggdk th {
   border-style: none;
 }
 
-#obqqbxqiuo p {
+#boxlhpggdk p {
   margin: 0;
   padding: 0;
 }
 
-#obqqbxqiuo .gt_table {
+#boxlhpggdk .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1463,12 +1471,12 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-left-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_caption {
+#boxlhpggdk .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#obqqbxqiuo .gt_title {
+#boxlhpggdk .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1480,7 +1488,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-width: 0;
 }
 
-#obqqbxqiuo .gt_subtitle {
+#boxlhpggdk .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1492,7 +1500,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-top-width: 0;
 }
 
-#obqqbxqiuo .gt_heading {
+#boxlhpggdk .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1504,13 +1512,13 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_bottom_border {
+#boxlhpggdk .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_col_headings {
+#boxlhpggdk .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1525,7 +1533,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_col_heading {
+#boxlhpggdk .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1545,7 +1553,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   overflow-x: hidden;
 }
 
-#obqqbxqiuo .gt_column_spanner_outer {
+#boxlhpggdk .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1557,15 +1565,15 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 4px;
 }
 
-#obqqbxqiuo .gt_column_spanner_outer:first-child {
+#boxlhpggdk .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#obqqbxqiuo .gt_column_spanner_outer:last-child {
+#boxlhpggdk .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#obqqbxqiuo .gt_column_spanner {
+#boxlhpggdk .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1577,11 +1585,11 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   width: 100%;
 }
 
-#obqqbxqiuo .gt_spanner_row {
+#boxlhpggdk .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#obqqbxqiuo .gt_group_heading {
+#boxlhpggdk .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1607,7 +1615,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   text-align: left;
 }
 
-#obqqbxqiuo .gt_empty_group_heading {
+#boxlhpggdk .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1622,15 +1630,15 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   vertical-align: middle;
 }
 
-#obqqbxqiuo .gt_from_md > :first-child {
+#boxlhpggdk .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#obqqbxqiuo .gt_from_md > :last-child {
+#boxlhpggdk .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#obqqbxqiuo .gt_row {
+#boxlhpggdk .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1649,7 +1657,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   overflow-x: hidden;
 }
 
-#obqqbxqiuo .gt_stub {
+#boxlhpggdk .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1662,7 +1670,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#obqqbxqiuo .gt_stub_row_group {
+#boxlhpggdk .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1676,15 +1684,15 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   vertical-align: top;
 }
 
-#obqqbxqiuo .gt_row_group_first td {
+#boxlhpggdk .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#obqqbxqiuo .gt_row_group_first th {
+#boxlhpggdk .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#obqqbxqiuo .gt_summary_row {
+#boxlhpggdk .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1694,16 +1702,16 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#obqqbxqiuo .gt_first_summary_row {
+#boxlhpggdk .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_first_summary_row.thick {
+#boxlhpggdk .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#obqqbxqiuo .gt_last_summary_row {
+#boxlhpggdk .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1713,7 +1721,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_grand_summary_row {
+#boxlhpggdk .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1723,7 +1731,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#obqqbxqiuo .gt_first_grand_summary_row {
+#boxlhpggdk .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1733,7 +1741,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-top-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_last_grand_summary_row_top {
+#boxlhpggdk .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1743,11 +1751,11 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_striped {
+#boxlhpggdk .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#obqqbxqiuo .gt_table_body {
+#boxlhpggdk .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1756,7 +1764,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_footnotes {
+#boxlhpggdk .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1770,7 +1778,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_footnote {
+#boxlhpggdk .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1779,7 +1787,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#obqqbxqiuo .gt_sourcenotes {
+#boxlhpggdk .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1793,7 +1801,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#obqqbxqiuo .gt_sourcenote {
+#boxlhpggdk .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1801,72 +1809,72 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
   padding-right: 5px;
 }
 
-#obqqbxqiuo .gt_left {
+#boxlhpggdk .gt_left {
   text-align: left;
 }
 
-#obqqbxqiuo .gt_center {
+#boxlhpggdk .gt_center {
   text-align: center;
 }
 
-#obqqbxqiuo .gt_right {
+#boxlhpggdk .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#obqqbxqiuo .gt_font_normal {
+#boxlhpggdk .gt_font_normal {
   font-weight: normal;
 }
 
-#obqqbxqiuo .gt_font_bold {
+#boxlhpggdk .gt_font_bold {
   font-weight: bold;
 }
 
-#obqqbxqiuo .gt_font_italic {
+#boxlhpggdk .gt_font_italic {
   font-style: italic;
 }
 
-#obqqbxqiuo .gt_super {
+#boxlhpggdk .gt_super {
   font-size: 65%;
 }
 
-#obqqbxqiuo .gt_footnote_marks {
+#boxlhpggdk .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#obqqbxqiuo .gt_asterisk {
+#boxlhpggdk .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#obqqbxqiuo .gt_indent_1 {
+#boxlhpggdk .gt_indent_1 {
   text-indent: 5px;
 }
 
-#obqqbxqiuo .gt_indent_2 {
+#boxlhpggdk .gt_indent_2 {
   text-indent: 10px;
 }
 
-#obqqbxqiuo .gt_indent_3 {
+#boxlhpggdk .gt_indent_3 {
   text-indent: 15px;
 }
 
-#obqqbxqiuo .gt_indent_4 {
+#boxlhpggdk .gt_indent_4 {
   text-indent: 20px;
 }
 
-#obqqbxqiuo .gt_indent_5 {
+#boxlhpggdk .gt_indent_5 {
   text-indent: 25px;
 }
 
-#obqqbxqiuo .katex-display {
+#boxlhpggdk .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#obqqbxqiuo div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#boxlhpggdk div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1936,7 +1944,7 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 </div><div class="column" style="font-size:85%">
 <p>The expected body mass for Adelie penguins of average bill depth is 3372.71 g.</p>
-<p>For Adelie penguins, an increase of one mm in bill_depth is associated with an increase of 217.15 in body mass.</p>
+<p>For Adelie penguins, an increase of one mm in bill_depth is associated with an increase of 217.15 g body mass.</p>
 <p>Compared to Adelie penguins, Gentoo penguins are expected to have 2388.25 g larger body masses, when bill depth is at its average.</p>
 <p>Interaction effects are difficult to interpret numerically. We can comment on its significance, but to interpret its meaning, plotting is much more helpful!</p>
 </div></div>
@@ -1963,11 +1971,11 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div id="tabset-3-2">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">ggeffects</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/ggeffects/reference/ggpredict.html">ggpredict</a></span><span class="op">(</span></span>
-<span>  <span class="va">m_moderation</span>, </span>
+<span>  <span class="va">m_centered</span>, </span>
 <span>  terms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"bill_depth_centered"</span>, <span class="st">"species"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Moderation Effect Model"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"No-Moderation Effect Model"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -1992,11 +2000,11 @@ F-statistic: 386.3 on 3 and 270 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div id="tabset-4-2">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">ggeffects</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/ggeffects/reference/ggpredict.html">ggpredict</a></span><span class="op">(</span></span>
-<span>  <span class="va">m_centered</span>, </span>
+<span>  <span class="va">m_moderation</span>, </span>
 <span>  terms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"bill_depth_centered"</span>, <span class="st">"species"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"No-Moderation Effect Model"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Moderation Effect Model"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -2379,7 +2387,7 @@ F-statistic: 175.7 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
 </section><section id="continuous-moderators-4" class="slide level2"><h2>Continuous Moderators</h2>
 <p>Connecting the raw datapoints to the simple slopes lines visually is a little trickier, because the lines no longer represent discrete categories. We will have to break out of the default <code><a href="https://rdrr.io/r/graphics/plot.default.html">plot()</a></code> method and plot these ourselves (like we did with <code>emmeans</code>!)</p>
 <div class="columns">
-<div class="column" style="width:50%;">
+<div class="column fragment" style="width:50%;">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">predictions</span> <span class="op">&lt;-</span> <span class="fu">ggeffects</span><span class="fu">::</span><span class="fu"><a href="https://strengejacke.github.io/ggeffects/reference/ggpredict.html">ggpredict</a></span><span class="op">(</span></span>
 <span>  <span class="va">m_moderation</span>, </span>
@@ -2394,7 +2402,7 @@ F-statistic: 175.7 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
 <span>    .keep <span class="op">=</span> <span class="st">"unused"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div><div class="column" style="font-size:75%">
+</div><div class="column fragment" style="font-size:70%">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">predictions</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -2426,7 +2434,7 @@ F-statistic: 175.7 on 3 and 338 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
-<figure><p><img data-src="lab_15_files/figure-revealjs/unnamed-chunk-34-1.png" class="quarto-figure quarto-figure-center" width="1600"></p>
+<figure><p><img data-src="lab_15_files/figure-revealjs/unnamed-chunk-34-1.png" class="quarto-figure quarto-figure-center" style="width:70.0%"></p>
 </figure>
 </div>
 </div>
@@ -2570,7 +2578,7 @@ F-statistic: 154.9 on 11 and 330 DF,  p-value: &lt; 2.2e-16</code></pre>
 <!-- ``` -->
 <!-- ::: -->
 </section><section id="all-together-now-1" class="slide level2"><h2>All Together Now…</h2>
-<p>Connecting the raw datapoints to the lines visually is a little tricker. We will have to break out of the default <code><a href="https://rdrr.io/r/graphics/plot.default.html">plot()</a></code> method and plot these ourselves (like we did with <code>emmeans</code>!)</p>
+<p>Setting up for our plot…</p>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
@@ -2619,7 +2627,7 @@ $ bill_length_centered &lt;dbl&gt; -5.46, -5.46, -5.46, 0.00, 0.00, 0.00, 5.46, 
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
-<figure><p><img data-src="lab_15_files/figure-revealjs/unnamed-chunk-39-1.png" class="quarto-figure quarto-figure-center" width="1800"></p>
+<figure><p><img data-src="lab_15_files/figure-revealjs/unnamed-chunk-39-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -2645,12 +2653,17 @@ $ bill_length_centered &lt;dbl&gt; -5.46, -5.46, -5.46, 0.00, 0.00, 0.00, 5.46, 
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span> <span class="va">species</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_color_viridis_c</span><span class="op">(</span></span>
-<span>    name <span class="op">=</span> <span class="st">"Bill length (centered)"</span>,</span>
+<span>    name <span class="op">=</span> <span class="st">"Bill Length (centered)"</span>,</span>
 <span>    breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">predictions</span><span class="op">$</span><span class="va">bill_length_centered</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>,</span>
 <span>    aesthetics <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"color"</span>, <span class="st">"fill"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">guides</span><span class="op">(</span>x <span class="op">=</span> <span class="fu">guide_axis</span><span class="op">(</span><span class="st">"Bill Depth (centered)"</span>, cap <span class="op">=</span> <span class="cn">T</span><span class="op">)</span>,</span>
+<span>         y <span class="op">=</span> <span class="fu">guide_axis</span><span class="op">(</span><span class="st">"Body Mass (g)"</span>, cap <span class="op">=</span> <span class="cn">T</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_classic</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span>  <span class="fu">theme</span><span class="op">(</span></span>
+<span>    legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
+<span>    aspect.ratio <span class="op">=</span> <span class="fl">1</span></span>
+<span>  <span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -2728,18 +2741,18 @@ $ bill_length_centered &lt;dbl&gt; -5.46, -5.46, -5.46, 0.00, 0.00, 0.00, 5.46, 
 <span>  <span class="fu">slice_sample</span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">penguins_cleaned</span><span class="op">)</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 342 × 11
-      id species island bill_length_mm bill_depth_mm flipper_length_mm body_mass_g sex     year bill_depth_centered bill_length_centered
-   &lt;int&gt; &lt;fct&gt;   &lt;fct&gt;           &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt; &lt;fct&gt;  &lt;int&gt;               &lt;dbl&gt;                &lt;dbl&gt;
- 1    92 Adelie  Dream            34            17.1               185        3400 female  2008             -0.0512              -9.92  
- 2    88 Adelie  Dream            38.3          19.2               189        3950 male    2008              2.05                -5.62  
- 3   103 Adelie  Biscoe           37.8          20                 190        4250 male    2009              2.85                -6.12  
- 4   216 Gentoo  Biscoe           45.8          14.2               219        4700 female  2008             -2.95                 1.88  
- 5   227 Gentoo  Biscoe           48.6          16                 230        5800 male    2008             -1.15                 4.68  
- 6    37 Adelie  Dream            42.2          18.5               180        3550 female  2007              1.35                -1.72  
- 7   190 Gentoo  Biscoe           44            13.6               208        4350 female  2008             -3.55                 0.0781
- 8   186 Gentoo  Biscoe           49.1          14.8               220        5150 female  2008             -2.35                 5.18  
- 9   177 Gentoo  Biscoe           46.1          15.1               215        5100 male    2007             -2.05                 2.18  
-10    59 Adelie  Biscoe           37.6          19.1               194        3750 male    2008              1.95                -6.32  
+      id species   island    bill_length_mm bill_depth_mm flipper_length_mm body_mass_g sex     year bill_depth_centered bill_length_centered
+   &lt;int&gt; &lt;fct&gt;     &lt;fct&gt;              &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt; &lt;fct&gt;  &lt;int&gt;               &lt;dbl&gt;                &lt;dbl&gt;
+ 1    94 Adelie    Dream               36.2          17.3               187        3300 female  2008               0.149                -7.72
+ 2    78 Adelie    Torgersen           36.2          16.1               187        3550 female  2008              -1.05                 -7.72
+ 3    21 Adelie    Biscoe              37.7          18.7               180        3600 male    2007               1.55                 -6.22
+ 4    68 Adelie    Torgersen           35.9          16.6               190        3050 female  2008              -0.551                -8.02
+ 5   325 Chinstrap Dream               48.1          16.4               199        3325 female  2009              -0.751                 4.18
+ 6   282 Chinstrap Dream               51.3          18.2               197        3750 male    2007               1.05                  7.38
+ 7   115 Adelie    Biscoe              42.7          18.3               196        4075 male    2009               1.15                 -1.22
+ 8   227 Gentoo    Biscoe              48.6          16                 230        5800 male    2008              -1.15                  4.68
+ 9   204 Gentoo    Biscoe              45.1          14.4               210        4400 female  2008              -2.75                  1.18
+10    30 Adelie    Dream               39.5          16.7               178        3250 female  2007              -0.451                -4.42
 # ℹ 332 more rows</code></pre>
 </div>
 </div>
@@ -2779,28 +2792,28 @@ $ bill_length_centered &lt;dbl&gt; -5.46, -5.46, -5.46, 0.00, 0.00, 0.00, 5.46, 
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 11
-     id species   island bill_length_mm bill_depth_mm flipper_length_mm body_mass_g sex     year bill_depth_centered bill_length_centered
-  &lt;int&gt; &lt;fct&gt;     &lt;fct&gt;           &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt; &lt;fct&gt;  &lt;int&gt;               &lt;dbl&gt;                &lt;dbl&gt;
-1   298 Chinstrap Dream            50.6          19.4               193        3800 male    2007               2.25                 6.68 
-2   184 Gentoo    Biscoe           45.1          14.5               207        5050 female  2007              -2.65                 1.18 
-3   189 Gentoo    Biscoe           44.4          17.3               219        5250 male    2008               0.149                0.478
-4   230 Gentoo    Biscoe           45.2          13.8               215        4750 female  2008              -3.35                 1.28 
-5   299 Chinstrap Dream            46.7          17.9               195        3300 female  2007               0.749                2.78 
-6    47 Adelie    Dream            37.5          18.9               179        2975 &lt;NA&gt;    2007               1.75                -6.42 </code></pre>
+     id species island    bill_length_mm bill_depth_mm flipper_length_mm body_mass_g sex     year bill_depth_centered bill_length_centered
+  &lt;int&gt; &lt;fct&gt;   &lt;fct&gt;              &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt; &lt;fct&gt;  &lt;int&gt;               &lt;dbl&gt;                &lt;dbl&gt;
+1    94 Adelie  Dream               36.2          17.3               187        3300 female  2008               0.149                -7.72
+2    58 Adelie  Biscoe              36.5          16.6               181        2850 female  2008              -0.551                -7.42
+3    20 Adelie  Biscoe              37.8          18.3               174        3400 female  2007               1.15                 -6.12
+4     1 Adelie  Torgersen           39.1          18.7               181        3750 male    2007               1.55                 -4.82
+5   170 Gentoo  Biscoe              46.2          14.5               209        4800 female  2007              -2.65                  2.28
+6    16 Adelie  Torgersen           38.7          19                 195        3450 female  2007               1.85                 -5.22</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">bootstraps</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pluck</span><span class="op">(</span><span class="st">"bootstrap"</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 6 × 11
-     id species island    bill_length_mm bill_depth_mm flipper_length_mm body_mass_g sex     year bill_depth_centered bill_length_centered
-  &lt;int&gt; &lt;fct&gt;   &lt;fct&gt;              &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt; &lt;fct&gt;  &lt;int&gt;               &lt;dbl&gt;                &lt;dbl&gt;
-1   116 Adelie  Torgersen           38.6          17                 188        2900 female  2009              -0.151               -5.32 
-2    50 Adelie  Biscoe              39.6          17.7               186        3500 female  2008               0.549               -4.32 
-3   117 Adelie  Torgersen           37.3          20.5               199        3775 male    2009               3.35                -6.62 
-4   136 Adelie  Dream               35.6          17.5               191        3175 female  2009               0.349               -8.32 
-5   222 Gentoo  Biscoe              47.7          15                 216        4750 female  2008              -2.15                 3.78 
-6    99 Adelie  Dream               43.2          18.5               192        4100 male    2008               1.35                -0.722</code></pre>
+     id species   island bill_length_mm bill_depth_mm flipper_length_mm body_mass_g sex     year bill_depth_centered bill_length_centered
+  &lt;int&gt; &lt;fct&gt;     &lt;fct&gt;           &lt;dbl&gt;         &lt;dbl&gt;             &lt;int&gt;       &lt;int&gt; &lt;fct&gt;  &lt;int&gt;               &lt;dbl&gt;                &lt;dbl&gt;
+1   313 Chinstrap Dream            46.9          16.6               192        2700 female  2008              -0.551                 2.98
+2   183 Gentoo    Biscoe           42.8          14.2               209        4700 female  2007              -2.95                 -1.12
+3   206 Gentoo    Biscoe           46.5          14.4               217        4900 female  2008              -2.75                  2.58
+4    86 Adelie    Dream            36.3          19.5               190        3800 male    2008               2.35                 -7.62
+5    27 Adelie    Biscoe           40.5          17.9               187        3200 female  2007               0.749                -3.42
+6   202 Gentoo    Biscoe           46.6          14.2               210        4850 female  2008              -2.95                  2.68</code></pre>
 </div>
 </div>
 </div>
@@ -2820,11 +2833,11 @@ $ bill_length_centered &lt;dbl&gt; -5.46, -5.46, -5.46, 0.00, 0.00, 0.00, 5.46, 
 <pre><code># A tibble: 5 × 3
   bootstrap_id bootstrap           bootstrap_mean
          &lt;int&gt; &lt;list&gt;                       &lt;dbl&gt;
-1            1 &lt;tibble [342 × 11]&gt;           17.0
-2            2 &lt;tibble [342 × 11]&gt;           17.2
-3            3 &lt;tibble [342 × 11]&gt;           17.1
-4            4 &lt;tibble [342 × 11]&gt;           17.2
-5            5 &lt;tibble [342 × 11]&gt;           17.2</code></pre>
+1            1 &lt;tibble [342 × 11]&gt;           17.2
+2            2 &lt;tibble [342 × 11]&gt;           17.0
+3            3 &lt;tibble [342 × 11]&gt;           17.3
+4            4 &lt;tibble [342 × 11]&gt;           17.3
+5            5 &lt;tibble [342 × 11]&gt;           17.3</code></pre>
 </div>
 </div>
 </div><div class="column" style="width:50%;">
@@ -2878,10 +2891,10 @@ $ bill_length_centered &lt;dbl&gt; -5.46, -5.46, -5.46, 0.00, 0.00, 0.00, 5.46, 
 <pre><code># A tibble: 4 × 3
   bootstrap_id bootstrap           bootstrap_mean
          &lt;int&gt; &lt;list&gt;                       &lt;dbl&gt;
-1            1 &lt;tibble [342 × 11]&gt;           17.0
-2            2 &lt;tibble [342 × 11]&gt;           17.1
-3            3 &lt;tibble [342 × 11]&gt;           17.0
-4            4 &lt;tibble [342 × 11]&gt;           17.1</code></pre>
+1            1 &lt;tibble [342 × 11]&gt;           17.2
+2            2 &lt;tibble [342 × 11]&gt;           17.2
+3            3 &lt;tibble [342 × 11]&gt;           17.2
+4            4 &lt;tibble [342 × 11]&gt;           17.3</code></pre>
 </div>
 </div>
 </div><div class="column" style="width:33%;">
@@ -2964,29 +2977,30 @@ $ bill_length_centered &lt;dbl&gt; -5.46, -5.46, -5.46, 0.00, 0.00, 0.00, 5.46, 
 </section><section id="mediation-example-1" class="slide level2"><h2>Mediation Example</h2>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div>
-<figure><p><img data-src="lab_15_files/figure-revealjs/unnamed-chunk-55-1.svg" width="432"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="lab_15_files/figure-revealjs/unnamed-chunk-55-1.svg" class="quarto-figure quarto-figure-center" width="432"></p>
 </figure>
 </div>
 </div>
 </div>
 </div><div class="column" style="width:50%;">
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div>
-<figure><p><img data-src="lab_15_files/figure-revealjs/unnamed-chunk-56-1.svg" width="432"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="lab_15_files/figure-revealjs/unnamed-chunk-56-1.svg" class="quarto-figure quarto-figure-center" width="432"></p>
 </figure>
 </div>
 </div>
 </div>
 </div></div>
 </section><section id="recoding-variables" class="slide level2"><h2>Recoding Variables</h2>
+<div style="font-size:80%">
 <p>Our dataset came in with some seven-point Likert character variables. Let’s recode them into numeric variables so we can use them as numeric variables.</p>
-<p>The <code>recode_values(x, to = NULL, from = NULL)</code> function allows us to specify <code>to</code> and <code>from</code> arguments with labels and new values.</p>
+<p>The <code>recode_values(x, from = NULL, to = NULL)</code> function allows us to specify <code>to</code> and <code>from</code> arguments with labels and new values.</p>
 <div class="columns">
-<div class="column" style="width:50%;">
+<div class="column fragment" style="width:50%;">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">coding_key_thoughtfulness</span> <span class="op">&lt;-</span> <span class="fu">tribble</span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">old</span>, <span class="op">~</span><span class="va">new</span>,</span>
@@ -3012,7 +3026,7 @@ $ bill_length_centered &lt;dbl&gt; -5.46, -5.46, -5.46, 0.00, 0.00, 0.00, 5.46, 
 7 Completely thoughtful     7</code></pre>
 </div>
 </div>
-</div><div class="column" style="width:50%;">
+</div><div class="column fragment" style="width:50%;">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">gift_wrapping</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span></span>
@@ -3041,7 +3055,9 @@ $ bill_length_centered &lt;dbl&gt; -5.46, -5.46, -5.46, 0.00, 0.00, 0.00, 5.46, 
 </div>
 </div>
 </div></div>
+</div>
 </section><section id="recoding-variables-1" class="slide level2"><h2>Recoding Variables</h2>
+<div style="font-size:85%">
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="cell">
@@ -3103,6 +3119,7 @@ $ receiver_happiness_num       &lt;dbl&gt; 2, 3, 3, 4, 3, 7, 4, 4, 6, 2, 1, 2, 4
 </div>
 </div>
 </div></div>
+</div>
 </section><section id="recoding-and-replacing" class="slide level2"><h2>Recoding and Replacing</h2>
 <p>There are three great way of changing old values to new values. They share similar syntax options, but here are cases where you might want to choose each:</p>
 <div class="columns" style="font-size:70%">
@@ -3239,10 +3256,10 @@ Causal Mediation Analysis
 Nonparametric Bootstrap Confidence Intervals with the Percentile Method
 
                Estimate 95% CI Lower 95% CI Upper p-value    
-ACME           0.483546     0.387872     0.582147  &lt;2e-16 ***
-ADE            0.161654     0.062731     0.266141   0.004 ** 
-Total Effect   0.645200     0.595524     0.699485  &lt;2e-16 ***
-Prop. Mediated 0.749452     0.600100     0.899375  &lt;2e-16 ***
+ACME           0.483546     0.391481     0.592066  &lt;2e-16 ***
+ADE            0.161654     0.051869     0.259528   0.002 ** 
+Total Effect   0.645200     0.590863     0.698472  &lt;2e-16 ***
+Prop. Mediated 0.749452     0.610170     0.917971  &lt;2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
@@ -3279,13 +3296,13 @@ y_i &amp;= f^{-1}(\beta_0 + \beta_1 x_{1i} + \beta_2 x_{1i} + ... + \beta_p x_{p
 \end{aligned}
 \]</span></p>
 <div class="subpoint">
-<p>○ <span class="math inline">\(f(x)\)</span>: some function applied to <span class="math inline">\(x\)</span></p>
+<p>○ <span class="math inline">\(f(y)\)</span>: some function applied to <span class="math inline">\(y\)</span></p>
 <div class="subsubpoint">
-<p>○ for the General Linear Model, this is just the identity function: <span class="math inline">\(f(x) = x\)</span></p>
+<p>○ for the General Linear Model, this is just the identity function: <span class="math inline">\(f(y) = y\)</span></p>
 </div>
 </div>
 <div class="subpoint">
-<p>○ <span class="math inline">\(f^{-1}(x)\)</span>: the inverse of the function <span class="math inline">\(f(x)\)</span></p>
+<p>○ <span class="math inline">\(f^{-1}(y)\)</span>: the inverse of the function <span class="math inline">\(f(y)\)</span></p>
 </div>
 </section><section id="logistic-regression-1" class="slide level2"><h2>Logistic Regression</h2>
 <p>Logistic regression is a popular form of the generalized linear model for binary outcomes.</p>
@@ -3506,6 +3523,7 @@ Number of Fisher Scoring iterations: 5</code></pre>
 <span>  <span class="fu">geom_ribbon</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">conf.low</span>, ymax <span class="op">=</span> <span class="va">conf.high</span><span class="op">)</span>, </span>
 <span>              alpha <span class="op">=</span> <span class="fl">0.3</span>, fill <span class="op">=</span> <span class="st">"steelblue"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="st">"scale"</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Giver Wrapping Effort"</span>, y <span class="op">=</span> <span class="st">"Predicted Value"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme_classic</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
@@ -3632,6 +3650,9 @@ Number of Fisher Scoring iterations: 5</code></pre>
 </section><section id="lab-15-assignment" class="slide level2"><h2>Lab 15 Assignment</h2>
 <p>Thank you everyone for a great semester! I will see you in the spring for Stat II!</p>
 <p>Also, please fill out the CIOS! I would love your feedback on the course!</p>
+<div>
+<iframe class="slide-deck" src="https://jhelmer3.github.io/PSYC6019-2026/lecture/slides/28%20Polynomial%20Regression/Lecture%2028%20Polynomial%20Regression.html#/cios-time"></iframe>
+</div>
 
 
 </section></section>
