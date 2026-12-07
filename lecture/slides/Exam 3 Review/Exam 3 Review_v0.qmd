@@ -1,0 +1,582 @@
+---
+title: "Exam 3 Review"
+author: "Mark Himmelstein"
+format: 
+  revealjs:
+    slide-width: 1920
+    slide-height: 1080
+    theme: ../../../gt-theme.scss
+    slide-number: true
+    slide-number-format: "c/t"
+    html-math-method: mathjax
+    include-in-header:
+      text: |
+        <script>
+        window.MathJax = {
+          tex: {
+            packages: {'[+]': ['cancel']}
+          },
+          loader: {
+            load: ['[tex]/cancel']
+          }
+        };
+        </script>
+params:
+  v0: true 
+editor: source
+---
+
+```{r}
+#| echo: false
+
+
+library(knitr)
+library(formatR)
+library(tidyverse)
+library(gganimate)
+library(gifski)
+opts_chunk$set(out.width = '100%', options(width=60))
+
+opts_knit$set(global.par = TRUE)
+opts_chunk$set(echo=FALSE, warning = FALSE, message = FALSE, comment = '', class.output='sh',
+               fig.width=8, fig.height=5, fig.align = "center")
+
+my_red <- "#E41A1C"
+my_blue <- "#377EB8"
+my_green <- "#4DAF4A"
+my_purple <- "#984EA3"
+my_orange <- "#FF7F00"
+my_yellow <- "#FFFF33"
+my_red2 <- "#FBB4AE" 
+my_blue2 <- "#B3CDE3" 
+my_green2 <- "#CCEBC5" 
+my_purple2 <- "#DECBE4"
+my_orange2 <- "#FED9A6"
+my_yellow2 <- "#FFFFCC"
+
+
+
+```
+
+
+```{r}
+#| label: venn-helpers
+#| echo: false
+
+library(ggtext)
+
+# ---- Venn diagram helpers ---------------------------------------------------
+# Each region is drawn as an exact vector polygon (no raster grid), using the
+# painter's algorithm: single circles first, then pairwise lenses, then the
+# triple overlap on top. Every intersection of circles is convex, so its
+# outline can be built by keeping the boundary points of each circle that fall
+# inside all the others and ordering them by angle.
+
+venn_regions <- c("y", "x1", "x2", "y_x1", "y_x2", "x1_x2", "all")
+
+# Fill colours for the 7 regions; anything not named gets the light grey
+venn_fill <- function(..., .default = "#EAEAEA") {
+  over <- c(...)
+  stopifnot(all(names(over) %in% venn_regions))
+  fills <- setNames(rep(.default, length(venn_regions)), venn_regions)
+  fills[names(over)] <- over
+  fills
+}
+
+full_fill <- venn_fill(y = my_blue, x1 = my_red, x2 = "#E6AB02",
+                       y_x1 = my_purple, y_x2 = my_green, x1_x2 = my_orange,
+                       all = "#777777")
+
+# Blend toward white: looks like alpha on a white slide, but stays opaque so
+# stacked layers don't double-blend
+venn_fade <- function(col, alpha = 0.85) {
+  m <- grDevices::col2rgb(col) / 255
+  grDevices::rgb(t(alpha * m + (1 - alpha)))
+}
+
+disk_intersection <- function(ctrs, r, n = 1440) {
+  tt <- seq(0, 2 * pi, length.out = n + 1)[-1]
+  k  <- nrow(ctrs)
+  pts <- do.call(rbind, lapply(seq_len(k), function(i) {
+    p <- cbind(ctrs[i, 1] + r * cos(tt), ctrs[i, 2] + r * sin(tt))
+    keep <- rep(TRUE, n)
+    for (j in seq_len(k)[-i]) {
+      keep <- keep & (p[, 1] - ctrs[j, 1])^2 + (p[, 2] - ctrs[j, 2])^2 <= r^2 + 1e-9
+    }
+    p[keep, , drop = FALSE]
+  }))
+  if (nrow(pts) < 3) return(NULL)
+  m <- colMeans(pts)
+  pts <- pts[order(atan2(pts[, 2] - m[2], pts[, 1] - m[1])), , drop = FALSE]
+  data.frame(x = pts[, 1], y = pts[, 2])
+}
+
+# Build the polygons, outlines, and labels for one 3-circle diagram
+make_venn <- function(x0 = 0, y0 = 0, r = 1, fills = full_fill, alpha = 0.85) {
+  ctrs <- rbind(y  = c(x0, y0),
+                x1 = c(x0 - 2/3 * r, y0 - r),
+                x2 = c(x0 + 2/3 * r, y0 - r))
+  sets <- list(y = "y", x1 = "x1", x2 = "x2",
+               y_x1 = c("y", "x1"), y_x2 = c("y", "x2"), x1_x2 = c("x1", "x2"),
+               all = c("y", "x1", "x2"))
+
+  regions <- do.call(rbind, lapply(seq_along(sets), function(k) {
+    p <- disk_intersection(ctrs[sets[[k]], , drop = FALSE], r)
+    if (is.null(p)) return(NULL)
+    p$piece <- k                                # draw order
+    p$fill  <- venn_fade(fills[[names(sets)[k]]], alpha)
+    p
+  }))
+
+  tt <- seq(0, 2 * pi, length.out = 361)
+  outlines <- do.call(rbind, lapply(rownames(ctrs), function(nm) {
+    data.frame(x = ctrs[nm, 1] + r * cos(tt), y = ctrs[nm, 2] + r * sin(tt), piece = nm)
+  }))
+
+  labels <- data.frame(
+    x = c(x0, ctrs["x1", 1] - 0.3 * r, ctrs["x2", 1] + 0.3 * r),
+    y = c(y0 + 0.25 * r, ctrs["x1", 2] - 0.18 * r, ctrs["x2", 2] - 0.18 * r),
+    label = c("y", "x<sub>1</sub>", "x<sub>2</sub>")
+  )
+
+  list(regions = regions, outlines = outlines, labels = labels)
+}
+
+# ggplot layers for one diagram (add scale_fill_identity() once per plot)
+venn_layers <- function(v, linewidth = 0.8, label_size = 6) {
+  list(
+    geom_polygon(data = v$regions, aes(x, y, group = piece, fill = fill),
+                 colour = NA),
+    geom_polygon(data = v$outlines, aes(x, y, group = piece),
+                 fill = NA, colour = "black", linewidth = linewidth),
+    geom_richtext(data = v$labels, aes(x, y, label = label), size = label_size,
+                  fontface = "bold", fill = NA, label.color = NA)
+  )
+}
+```
+
+
+## Reminder
+
+The exam will take place in JS Coon 247/248 instead of 250
+
+- This is where you do lab
+- Should be more comfortable/spacious!
+
+
+
+## Review Question 1
+
+I had a question come up after completing Questions 2 and 3 from HW6.  Are there situations where interpreting the squared partial correlation would be more informative than interpreting the squared semi-partial correlation
+
+## Partial Visual
+
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-align: center
+
+
+
+
+# Numerator: variance of y uniquely predicted by x1
+# Denominators: y independent of x2, and x1 independent of x2
+v_full  <- make_venn(2.0, 1.0,  r = 1.1,  fills = full_fill)
+v_num   <- make_venn(9.5, 3.2,  r = 0.85, fills = venn_fill(y_x1 = my_purple))
+v_den_y <- make_venn(8.0, -1.2, r = 0.8,  fills = venn_fill(y = my_blue, y_x1 = my_purple))
+v_den_x <- make_venn(13.0, -1.2, r = 0.8, fills = venn_fill(x1 = my_red, y_x1 = my_purple))
+
+# Square root radical paths
+sqrt1 <- data.frame(x = c(6.5, 6.7, 7.0, 9.4), y = c(-1.8, -2.1, -0.1, -0.1))
+sqrt2 <- data.frame(x = c(11.5, 11.7, 12.0, 14.4), y = c(-1.8, -2.1, -0.1, -0.1))
+
+ggplot() +
+  # 1. Venn diagrams (vector polygons)
+  venn_layers(v_full,  linewidth = 0.6, label_size = 4.2) +
+  venn_layers(v_num,   linewidth = 0.6, label_size = 4.2) +
+  venn_layers(v_den_y, linewidth = 0.6, label_size = 4.2) +
+  venn_layers(v_den_x, linewidth = 0.6, label_size = 4.2) +
+  scale_fill_identity() +
+  
+  # 4. Math formula text: "r_y,x1.x2 ="
+  annotate("richtext", x = 4.6, y = 1.0, label = "<span style='font-size:20pt;'><i>r</i><sub><i>y, x</i><sub>1</sub> . <i>x</i><sub>2</sub></sub> = </span>", 
+           fill = NA, label.color = NA) +
+  annotate("segment", x = 5.8, xend = 15.2, y = 1.0, yend = 1.0, linewidth = 1.2, color = "black") +
+  
+  # 5. Numerator Callout Annotation
+  annotate("segment", x = 12.3, y = 4.3, xend = 9.0, yend = 3.2, 
+           linewidth = 0.7, color = "grey20", arrow = arrow(length = unit(0.25, "cm"))) +
+  annotate("richtext", x = 13.8, y = 4.4, label = "variance of <i>y</i> uniquely<br>predicted by <i>x</i><sub>1</sub>", 
+           size = 4, fill = NA, label.color = NA) +
+  
+  # 6. Denominator Left Annotation
+  annotate("segment", x = 9.0, y = -2.8, xend = 8.0, yend = -1.7, 
+           linewidth = 0.7, color = "grey20", arrow = arrow(length = unit(0.25, "cm"))) +
+  annotate("richtext", x = 9.0, y = -3.2, label = "variance of <i>y</i><br>ind. of <i>x</i><sub>2</sub>", 
+           size = 4, fill = NA, label.color = NA) +
+  
+  # 7. Denominator Right Annotation
+  annotate("richtext", x = 14.8, y = -1.2, label = "variance of <i>x</i><sub>1</sub><br>ind. of <i>x</i><sub>2</sub>", 
+           size = 4, fill = NA, label.color = NA) +
+  
+  # 8. Square root radical symbols
+  geom_path(data = sqrt1, aes(x = x, y = y), linewidth = 1.0, color = "black") +
+  geom_path(data = sqrt2, aes(x = x, y = y), linewidth = 1.0, color = "black") +
+  
+  # Canvas settings
+  coord_fixed(xlim = c(0, 16.5), ylim = c(-3.8, 5.2), clip = "off") +
+  theme_void() +
+  theme(plot.margin = margin(10, 10, 10, 10))
+```
+
+
+
+## Semi Visual
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-align: center
+
+# Numerator: variance of y uniquely predicted by x1
+# Denominators: total variance of y, and x1 independent of x2
+v_full  <- make_venn(2.0, 1.0,  r = 1.1,  fills = full_fill)
+v_num   <- make_venn(9.5, 3.2,  r = 0.85, fills = venn_fill(y_x1 = my_purple))
+v_den_y <- make_venn(8.0, -1.2, r = 0.8,  fills = venn_fill(y = my_blue, y_x1 = my_purple,
+                                                            y_x2 = my_green, all = "#777777"))
+v_den_x <- make_venn(13.0, -1.2, r = 0.8, fills = venn_fill(x1 = my_red, y_x1 = my_purple))
+
+# Square root radical paths
+sqrt1 <- data.frame(x = c(6.5, 6.7, 7.0, 9.4), y = c(-1.8, -2.1, -0.1, -0.1))
+sqrt2 <- data.frame(x = c(11.5, 11.7, 12.0, 14.4), y = c(-1.8, -2.1, -0.1, -0.1))
+
+ggplot() +
+  # 1. Venn diagrams (vector polygons)
+  venn_layers(v_full,  linewidth = 0.6, label_size = 4.2) +
+  venn_layers(v_num,   linewidth = 0.6, label_size = 4.2) +
+  venn_layers(v_den_y, linewidth = 0.6, label_size = 4.2) +
+  venn_layers(v_den_x, linewidth = 0.6, label_size = 4.2) +
+  scale_fill_identity() +
+  
+  # 4. Math formula text: "r_{y, (x1.x2)} ="
+  annotate("richtext", x = 4.6, y = 1.0, label = "<span style='font-size:20pt;'><i>r</i><sub><i>y, </i>(<i>x</i><sub>1</sub> . <i>x</i><sub>2</sub>)</sub> = </span>", 
+           fill = NA, label.color = NA) +
+  annotate("segment", x = 5.8, xend = 15.2, y = 1.0, yend = 1.0, linewidth = 1.2, color = "black") +
+  
+  # 5. Numerator Callout Annotation
+  annotate("segment", x = 12.3, y = 4.3, xend = 9.0, yend = 3.2, 
+           linewidth = 0.7, color = "grey20", arrow = arrow(length = unit(0.25, "cm"))) +
+  annotate("richtext", x = 13.8, y = 4.4, label = "variance of <i>y</i> uniquely<br>predicted by <i>x</i><sub>1</sub>", 
+           size = 4, fill = NA, label.color = NA) +
+  
+  # 6. Denominator Right Annotation
+  annotate("richtext", x = 14.8, y = -1.2, label = "variance of <i>x</i><sub>1</sub><br>ind. of <i>x</i><sub>2</sub>", 
+           size = 4, fill = NA, label.color = NA) +
+  
+  # 7. Square root radical symbols
+  geom_path(data = sqrt1, aes(x = x, y = y), linewidth = 1.0, color = "black") +
+  geom_path(data = sqrt2, aes(x = x, y = y), linewidth = 1.0, color = "black") +
+  
+  # Canvas settings
+  coord_fixed(xlim = c(0, 16.5), ylim = c(-2.8, 5.2), clip = "off") +
+  theme_void() +
+  theme(plot.margin = margin(10, 10, 10, 10))
+```
+
+
+## Key Differences
+
+::: {style="font-size: 0.85em;"}
+
+- Partial correlation **does not** delineate a specific DV and set of IVs
+    - Squared partial correlations refer to just the overlap between any two given variables that is not shared with any other variable
+    - Could be useful when trying to understand a set of variables simultaneously, without specifying any in particular as outcomes or predictors
+    - Will always be at least as large in magnitude as semi-partial
+- Semi-partial correlation **specifies** a DV whose total variance we hope to explain
+    - Squared semi-partial correlations refer to the proportion of total variance each predictor adds over all of the other predictors
+    - Most useful when there is a specific variable we are trying to build a model to explain or make predictions about
+    - Will always be no larger than partial correlations in magnitude
+    
+:::
+
+## Practical Applications
+
+::: {style="font-size: 0.9em;"}
+
+In regression analysis, semi-partial correlations are the focal point, because we specify predictors and outcomes. Partial correlations sometimes show up in the following (more advanced) methods
+
+- **Network analysis:** Exploratory graphical representations of the partial correlations among many variables which can help us understand how they group together and identify the most important/informative/central variables
+- **Time Series:** We often consider the partial auto-correlation between lagged points in time. The further time points apart, the lower their correlation, and the closer, the greater.
+- **Biostatistics:** Linkages between different biomarkers or gene expressions often don't have a clear predictor $\rightarrow$ outcome path
+
+:::
+
+## Review Question 2
+
+It's not a pressing question, but I was wondering if we could see another example on how to phrase/interpret partial correlations vs semi-partial correlations from their respective correlation matrices (lecture 26, slides 23 and and 26). 
+
+## Other Example
+
+The original example was about predicting depression scores. Let's now look at the SAT example
+
+```{r}
+#| echo: true
+dat <- readxl::read_xlsx("../../data/States.xlsx", sheet = 1)
+dat <- dat |> mutate(logPctSAT = log(PctSAT)) 
+```
+
+
+## Partial Correlation
+
+The partial correlation is like fitting two different models
+
+$$\text{Model 1: }  y = b_0 + b_1x_2 + e_1 \\
+  \text{Model 2: }  x_1 = b_0 + b_1x_2 + e_2$$
+  
+These models leave us two sets of residuals $e_1$ and $e_2$. The partial correlation is the correlation between these residuals.
+
+- How much $y$ and $x_1$ remain correlated after using $x_2$ to predict both.
+
+
+## Partial Correlation Example
+
+```{r}
+#| echo: true
+lm1 <- lm(SAT ~ Expend, dat)
+lm2 <- lm(logPctSAT ~ Expend, dat)
+
+e_1 <- resid(lm1)
+e_2 <- resid(lm2)
+
+cor(e_1, e_2)
+```
+
+After accounting for expenditures, the correlation between the percentage of students taking the SAT and average scores are large (more students = lower average scores)
+
+
+## In `ppcor`
+
+```{r}
+#| echo: true
+library(ppcor)
+round(pcor(dat |> dplyr::select(SAT, Expend, logPctSAT))$estimate, 3)
+```
+
+
+## Semi-Partial Correlation
+
+Is about how much **more** information an additional **predictor** variable gives you a bout a specific **outcome**
+
+- How much does $R^2$ go up when you add a new $x$?
+- Square root of the change in $R^2$ is the (absolute value of) the semi-partial correlation
+
+## Semi-Partial Correlation Example
+
+```{r}
+#| echo: true
+lm1 <- lm(SAT ~ Expend, dat)
+lm2 <- lm(SAT ~ Expend + logPctSAT, dat)
+
+r2_1 <- summary(lm1)$r.square
+r2_2 <- summary(lm2)$r.square
+
+sqrt(r2_2 - r2_1)
+
+```
+
+
+## In `ppcor`
+
+```{r}
+#| echo: true
+round(spcor(dat |> dplyr::select(SAT, Expend, logPctSAT))$estimate, 3)
+```
+Remember, semi-partial correlation matrices are asymmetrical. Top right cell = -0.861 (what we saw on previous slide was absolute value)
+
+**One important correction:** In my original slides, I said the **row** was the $x$ and column the $y$. It's actually reversed. Here, `logPctSAT` is the $x_2$ variable we added, and `SAT` is the $y$ variable. So we look at the column for $x_2$ and the row for $y$
+
+
+## Review Question 3
+
+I have a question to review for Exam 3. Why does randomizing X allow us to make a causal claim about its effect on the mediator, but not automatically about the mediator’s effect on Y? Could we walk through an example please? Thanks!
+
+## Randomization
+
+::: {style="font-size: 0.8em;"}
+
+Randomization guarantees that there are no **population level differences** between groups
+
+- At the start of the study, if we randomize people into one control and one treatment, we would expect that, on average, in repeated samples, the two populations would be identical on every possible variable we might measure before treatment happens
+- **Only** exception is whether they are in treatment or control group
+- This means that any differences in anything we measure can be attributed to their group assignment on some level
+- However, if we propose both a mediator and an outcome, it can't guarantee the causal path between mediator and outcome
+    - Maybe treatment $\rightarrow$ mediator $\rightarrow$ outcome
+    - Or maybe treatment $\rightarrow$ outcome $\rightarrow$ mediator
+    - Maybe there is an unmeasured confounder also causes both the mediator and the outcome
+      - Nothing about randomization guarantees anything about these questions, only that the groups are matched before treatment
+
+::: 
+
+## Conceptual Example
+
+::: {style="font-size: 0.7em;"}
+
+
+This example is designed to be counter-intuitive! Let's imagine a world where we want to look at hours spent studying as a mediator between tutoring and exam scores, but hours studying actually has **zero effect** on exam scores (yes it's unrealistic, part of the point)
+
+- This is our $m \rightarrow y$ path
+
+Instead, it is students' motivation, something unaffected by tutoring, but which causes students to study more, that affects exam scores.
+
+Specifically let's assume: 
+
+- Tutoring has a **direct** effect on exam scores of +5 on average
+- Tutoring increases hours spent studying
+  - We will treat this as binary for simplicity. In the control, half of all students are studiers, others are not. In the treatment, all students are studiers
+- We will also have a binary variable for being motivated. Half of all students are motivated, and half are not, in both conditions.
+  - Motivated students get +10 on average over non-motivated students
+  - Motivated students also tend to study regardless of tutoring
+  - Non-motivated students study only if tutored
+  
+:::
+
+## Results Table
+
+::: {style="font-size: 0.85em;"}
+
+This is what we would expect scores to look like **in the population** (not a random sample):
+ 
+
+| Group                    | Tutored (X) | Studies a lot (M) | Score (Y) |
+|--------------------------|:-----------:|:-----------------:|:---------:|
+| Tutored, high motivation | 1           | 1                 | 85        |
+| Tutored, low motivation  | 1           | 1                 | 75        |
+| Control, high motivation | 0           | 1                 | 80        |
+| Control, low motivation  | 0           | 0                 | 70        |
+
+This table would imply
+
+- Students who study a lot average $\frac{85 + 75 + 80}{3} = 80$ versus 70 for students who do not. 
+  - That means our **population estimate** of $m \rightarrow y$ from this design is +10, even though in the population it is 0. What happened??
+
+::: 
+
+## The Issue
+
+::: {style="font-size: 0.85em;"}
+
+This is what we would expect scores to look like **in the population** (not a random sample):
+ 
+
+| Group                    | Tutored (X) | Studies a lot (M) | Score (Y) |
+|--------------------------|:-----------:|:-----------------:|:---------:|
+| Tutored, high motivation | 1           | 1                 | 85        |
+| Tutored, low motivation  | 1           | 1                 | 75        |
+| Control, high motivation | 0           | 1                 | 80        |
+| Control, low motivation  | 0           | 0                 | 70        |
+
+
+Does anyone see the issue?
+
+- [There are **missing counterfactuals** in this table]{.answer .fragment .content-visible unless-meta="params.v0"}
+- [We never see a highly motivated student who doesn't study, or a low-motivation control student who does. So studiers and non-studiers differ in motivation, and motivation affects scores]{.answer .fragment .content-visible unless-meta="params.v0"}
+
+::: 
+
+## The Counter
+
+::: {style="font-size: 0.8em;"}
+
+To make a causal claim about the effect of studying $m$ we would need to observe all four of our groups under the **counterfactual studying** outcome, but we never would in practice because of the relationship between motivation and studying:
+
+
+| Group                    | Tutored (X) | Studies a lot (M) | Score (Y) |
+|--------------------------|:-----------:|:-----------------:|:---------:|
+| Tutored, high motivation | 1           | 1                 | 85        |
+| Tutored, high motivation | 1           | 0                 | [85]{.answer .fragment .content-visible unless-meta="params.v0"}        |
+| Tutored, low motivation  | 1           | 1                 | 75        |
+| Tutored, low motivation  | 1           | 0                 | [75]{.answer .fragment .content-visible unless-meta="params.v0"}        |
+| Control, high motivation | 0           | 1                 | 80        |
+| Control, high motivation | 0           | 0                 | [80]{.answer .fragment .content-visible unless-meta="params.v0"}        |
+| Control, low motivation  | 0           | 1                 | [70]{.answer .fragment .content-visible unless-meta="params.v0"}        |
+| Control, low motivation  | 0           | 0                 | 70        |
+
+- [Now we see the full picture: the average scores for **both** studiers and non-studiers are $\frac{85 + 75 + 80 + 70}{4} = 77.5$ and the difference between the two groups is 0]{.answer .fragment .content-visible unless-meta="params.v0"}
+
+
+::: 
+
+## Review Question 4
+
+When interpreting odds ratios in a logistic regression model, is there a reason we would prefer to discuss changes in odds rather than changes in probability?
+
+## Possible Interpretations
+
+::: {style="font-size: 0.8em;"}
+
+
+There are three possible ways we can interpret the coefficients of the regression coefficients, directly tied to the three scales we might transform the predicted values $\hat{y}$'s between
+
+- Logit units: $\text{log}(\frac{p}{1-p})$
+- Odds units: $\frac{p}{1-p}$
+- Probability units: $p$
+
+For coefficient interpretation purposes, we usually use odds. Why?
+
+- [The coefficients are linear in logit units, but logits are hard to understand]{.answer .fragment .content-visible unless-meta="params.v0"}
+- [Probability is easier to understand, but the meaning of the coefficient with respect to probability is very complicated! (next slide)]{.answer .fragment .content-visible unless-meta="params.v0"}
+- [Odds are understandable, and the coefficients can be interpreted as multiplicative changes in $\hat{y}$ as $x$ increases in odds units]{.answer .fragment .content-visible unless-meta="params.v0"}
+
+:::
+
+## Probability Interpretation
+
+::: {style="font-size: 0.8em;"}
+
+We can think of the change in probability units with respect to $\beta$ as follows:
+
+$$\Delta p = p_1 - p_0 = \frac{p_0(1-p_0)\,(e^{\beta}-1)}{1 - p_0 + p_0\, e^{\beta}}$$
+
+Where $p_0$ is the initial probability, and $p_1$ is the change in probability for one unit increase in $x$
+
+- Unfortunately, unlike odds, there is no clear way to understand the meaning of $\beta$ from this formula
+- Put another way, the amount $p$ changes depends both on $\beta$ **and** where on the probability slope you are starting from. 
+  - For a positive valued $\beta$, one unit increase in $x$ will give you a different change in $p$ depending on whether you are starting from 0.5 or 0.8.
+  - This is best understood visually by looking at the $S$-shape of the logistic curve
+  
+::: 
+
+## Logistic Function
+
+
+
+```{r}
+#| fig-width: 11
+#| fig-height: 6.5
+
+x <- seq(-3, 3, length = 100)
+curves <- data.frame(
+  x = rep(x, 3), 
+  y = c(1 / (1 + exp(-x)), 1 / (1 + exp(-2 * x + 1)), 1 / (1 + exp(-1 - x))),
+  gp = rep(c("A", "B", "C"), each = 100)
+)
+
+# Replaces the tikz node labels
+ggplot(curves, aes(x, y, group = gp, col = gp)) + 
+  geom_path(linewidth = 3) + 
+  annotate("richtext", x = 1.6, y = .62, col = my_blue, size = 8, fill = NA, label.color = NA,
+           label = "<b>b<sub>0</sub> = 0, b<sub>1</sub> = 1</b>") +
+  annotate("richtext", x = 1.2, y = .33, col = my_green, size = 8, fill = NA, label.color = NA,
+           label = "<b>b<sub>0</sub> = −1, b<sub>1</sub> = 2</b>") +
+  annotate("richtext", x = -1.8, y = .82, col = my_purple, size = 8, fill = NA, label.color = NA,
+           label = "<b>b<sub>0</sub> = 1, b<sub>1</sub> = 1</b>") +
+  labs(y = "Probability") + 
+  scale_color_manual(values = c(my_blue, my_green, my_purple)) + 
+  guides(color = "none") + 
+  theme_minimal(base_size = 18)
+```
+
+The steepness of the slope is not constant over $x$ in a logistic function
