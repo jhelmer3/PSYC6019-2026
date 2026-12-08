@@ -6,8 +6,8 @@
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../../../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.10.18">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.19">
 
   <meta name="author" content="Mark Himmelstein">
   <title>PSYC 6019 – Exam 3 Review</title>
@@ -282,6 +282,15 @@ Mark Himmelstein
 <span id="cb1-2"><a aria-label="2"></a>dat <span class="ot">&lt;-</span> dat <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">logPctSAT =</span> <span class="fu">log</span>(PctSAT)) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
+<section id="pearson-correlation" class="slide level2">
+<h2>Pearson Correlation</h2>
+<p>The Pearson correlation between percentage of students taking the SAT and average scores is straightforward</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output cell-output-stdout">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a aria-label="1"></a><span class="ex">[1]</span> <span class="at">-0.9262563</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</section>
 <section id="partial-correlation" class="slide level2">
 <h2>Partial Correlation</h2>
 <p>The partial correlation is like fitting two different models</p>
@@ -289,21 +298,28 @@ Mark Himmelstein
   \text{Model 2: }  x_1 = b_0 + b_1x_2 + e_2\]</span></p>
 <p>These models leave us two sets of residuals <span class="math inline">\(e_1\)</span> and <span class="math inline">\(e_2\)</span>. The partial correlation is the correlation between these residuals.</p>
 <ul>
-<li>How much <span class="math inline">\(y\)</span> and <span class="math inline">\(x_1\)</span> remain correlated after using <span class="math inline">\(x_2\)</span> to predict both.</li>
+<li>How much <span class="math inline">\(y\)</span> and <span class="math inline">\(x_1\)</span> are correlated after using <span class="math inline">\(x_2\)</span> to predict both.
+<ul>
+<li>Whether a partial correlation increases or decreases over the regular correlation depends on
+<ul>
+<li>How both variables correlate with <span class="math inline">\(x_2\)</span> (and any other possible predictors)</li>
+<li>How much of that correlation is “shared” (multicolinearity)</li>
+</ul></li>
+</ul></li>
 </ul>
 </section>
 <section id="partial-correlation-example" class="slide level2">
 <h2>Partial Correlation Example</h2>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a aria-label="1"></a>lm1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(SAT <span class="sc">~</span> Expend, dat)</span>
-<span id="cb2-2"><a aria-label="2"></a>lm2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(logPctSAT <span class="sc">~</span> Expend, dat)</span>
-<span id="cb2-3"><a aria-label="3"></a></span>
-<span id="cb2-4"><a aria-label="4"></a>e_1 <span class="ot">&lt;-</span> <span class="fu">resid</span>(lm1)</span>
-<span id="cb2-5"><a aria-label="5"></a>e_2 <span class="ot">&lt;-</span> <span class="fu">resid</span>(lm2)</span>
-<span id="cb2-6"><a aria-label="6"></a></span>
-<span id="cb2-7"><a aria-label="7"></a><span class="fu">cor</span>(e_1, e_2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a>lm1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(SAT <span class="sc">~</span> Expend, dat)</span>
+<span id="cb3-2"><a aria-label="2"></a>lm2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(logPctSAT <span class="sc">~</span> Expend, dat)</span>
+<span id="cb3-3"><a aria-label="3"></a></span>
+<span id="cb3-4"><a aria-label="4"></a>e_1 <span class="ot">&lt;-</span> <span class="fu">resid</span>(lm1)</span>
+<span id="cb3-5"><a aria-label="5"></a>e_2 <span class="ot">&lt;-</span> <span class="fu">resid</span>(lm2)</span>
+<span id="cb3-6"><a aria-label="6"></a></span>
+<span id="cb3-7"><a aria-label="7"></a><span class="fu">cor</span>(e_1, e_2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a aria-label="1"></a><span class="ex">[1]</span> <span class="at">-0.9310402</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a aria-label="1"></a><span class="ex">[1]</span> <span class="at">-0.9310402</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p>After accounting for expenditures, the correlation between the percentage of students taking the SAT and average scores are large (more students = lower average scores)</p>
@@ -311,13 +327,13 @@ Mark Himmelstein
 <section id="in-ppcor" class="slide level2">
 <h2>In <code>ppcor</code></h2>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-label="1"></a><span class="fu">library</span>(ppcor)</span>
-<span id="cb4-2"><a aria-label="2"></a><span class="fu">round</span>(<span class="fu">pcor</span>(dat <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(SAT, Expend, logPctSAT))<span class="sc">$</span>estimate, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a><span class="fu">library</span>(ppcor)</span>
+<span id="cb5-2"><a aria-label="2"></a><span class="fu">round</span>(<span class="fu">pcor</span>(dat <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(SAT, Expend, logPctSAT))<span class="sc">$</span>estimate, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a aria-label="1"></a>             <span class="ex">SAT</span> Expend logPctSAT</span>
-<span id="cb5-2"><a aria-label="2"></a><span class="ex">SAT</span>        1.000  0.445    <span class="at">-0.931</span></span>
-<span id="cb5-3"><a aria-label="3"></a><span class="ex">Expend</span>     0.445  1.000     0.598</span>
-<span id="cb5-4"><a aria-label="4"></a><span class="ex">logPctSAT</span> <span class="at">-0.931</span>  0.598     1.000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a aria-label="1"></a>             <span class="ex">SAT</span> Expend logPctSAT</span>
+<span id="cb6-2"><a aria-label="2"></a><span class="ex">SAT</span>        1.000  0.445    <span class="at">-0.931</span></span>
+<span id="cb6-3"><a aria-label="3"></a><span class="ex">Expend</span>     0.445  1.000     0.598</span>
+<span id="cb6-4"><a aria-label="4"></a><span class="ex">logPctSAT</span> <span class="at">-0.931</span>  0.598     1.000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </section>
@@ -332,27 +348,27 @@ Mark Himmelstein
 <section id="semi-partial-correlation-example" class="slide level2">
 <h2>Semi-Partial Correlation Example</h2>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-label="1"></a>lm1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(SAT <span class="sc">~</span> Expend, dat)</span>
-<span id="cb6-2"><a aria-label="2"></a>lm2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(SAT <span class="sc">~</span> Expend <span class="sc">+</span> logPctSAT, dat)</span>
-<span id="cb6-3"><a aria-label="3"></a></span>
-<span id="cb6-4"><a aria-label="4"></a>r2_1 <span class="ot">&lt;-</span> <span class="fu">summary</span>(lm1)<span class="sc">$</span>r.square</span>
-<span id="cb6-5"><a aria-label="5"></a>r2_2 <span class="ot">&lt;-</span> <span class="fu">summary</span>(lm2)<span class="sc">$</span>r.square</span>
-<span id="cb6-6"><a aria-label="6"></a></span>
-<span id="cb6-7"><a aria-label="7"></a><span class="fu">sqrt</span>(r2_2 <span class="sc">-</span> r2_1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a>lm1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(SAT <span class="sc">~</span> Expend, dat)</span>
+<span id="cb7-2"><a aria-label="2"></a>lm2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(SAT <span class="sc">~</span> Expend <span class="sc">+</span> logPctSAT, dat)</span>
+<span id="cb7-3"><a aria-label="3"></a></span>
+<span id="cb7-4"><a aria-label="4"></a>r2_1 <span class="ot">&lt;-</span> <span class="fu">summary</span>(lm1)<span class="sc">$</span>r.square</span>
+<span id="cb7-5"><a aria-label="5"></a>r2_2 <span class="ot">&lt;-</span> <span class="fu">summary</span>(lm2)<span class="sc">$</span>r.square</span>
+<span id="cb7-6"><a aria-label="6"></a></span>
+<span id="cb7-7"><a aria-label="7"></a><span class="fu">sqrt</span>(r2_2 <span class="sc">-</span> r2_1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a aria-label="1"></a><span class="ex">[1]</span> 0.8609941</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a aria-label="1"></a><span class="ex">[1]</span> 0.8609941</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </section>
 <section id="in-ppcor-1" class="slide level2">
 <h2>In <code>ppcor</code></h2>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-label="1"></a><span class="fu">round</span>(<span class="fu">spcor</span>(dat <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(SAT, Expend, logPctSAT))<span class="sc">$</span>estimate, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-label="1"></a><span class="fu">round</span>(<span class="fu">spcor</span>(dat <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(SAT, Expend, logPctSAT))<span class="sc">$</span>estimate, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a aria-label="1"></a>             <span class="ex">SAT</span> Expend logPctSAT</span>
-<span id="cb9-2"><a aria-label="2"></a><span class="ex">SAT</span>        1.000  0.168    <span class="at">-0.861</span></span>
-<span id="cb9-3"><a aria-label="3"></a><span class="ex">Expend</span>     0.369  1.000     0.553</span>
-<span id="cb9-4"><a aria-label="4"></a><span class="ex">logPctSAT</span> <span class="at">-0.771</span>  0.225     1.000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode numberSource sh number-lines code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a aria-label="1"></a>             <span class="ex">SAT</span> Expend logPctSAT</span>
+<span id="cb10-2"><a aria-label="2"></a><span class="ex">SAT</span>        1.000  0.168    <span class="at">-0.861</span></span>
+<span id="cb10-3"><a aria-label="3"></a><span class="ex">Expend</span>     0.369  1.000     0.553</span>
+<span id="cb10-4"><a aria-label="4"></a><span class="ex">logPctSAT</span> <span class="at">-0.771</span>  0.225     1.000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <p>Remember, semi-partial correlation matrices are asymmetrical. Top right cell = -0.861 (what we saw on previous slide was absolute value)</p>
@@ -374,7 +390,7 @@ Mark Himmelstein
 <ul>
 <li>Maybe treatment <span class="math inline">\(\rightarrow\)</span> mediator <span class="math inline">\(\rightarrow\)</span> outcome</li>
 <li>Or maybe treatment <span class="math inline">\(\rightarrow\)</span> outcome <span class="math inline">\(\rightarrow\)</span> mediator</li>
-<li>Maybe there is an unmeasured confounder also causes both the mediator and the outcome
+<li>Maybe there is an unmeasured confounder that also causes both the mediator and the outcome
 <ul>
 <li>Nothing about randomization guarantees anything about these questions, only that the groups are matched before treatment</li>
 </ul></li>
@@ -384,7 +400,7 @@ Mark Himmelstein
 </section>
 <section id="conceptual-example" class="slide level2">
 <h2>Conceptual Example</h2>
-<div style="font-size: 0.7em;">
+<div style="font-size: 0.67em;">
 <p>This example is designed to be counter-intuitive! Let’s imagine a world where we want to look at hours spent studying as a mediator between tutoring and exam scores, but hours studying actually has <strong>zero effect</strong> on exam scores (yes it’s unrealistic, part of the point)</p>
 <ul>
 <li>This is our <span class="math inline">\(m \rightarrow y\)</span> path</li>
@@ -400,7 +416,10 @@ Mark Himmelstein
 <li>We will also have a binary variable for being motivated. Half of all students are motivated, and half are not, in both conditions.
 <ul>
 <li>Motivated students get +10 on average over non-motivated students</li>
-<li>Motivated students also tend to study regardless of tutoring</li>
+<li>Motivated students also tend to study regardless of tutoring
+<ul>
+<li>But studying itself has <strong>no effect</strong> on scores</li>
+</ul></li>
 <li>Non-motivated students study only if tutored</li>
 </ul></li>
 </ul>
@@ -409,7 +428,7 @@ Mark Himmelstein
 <section id="results-table" class="slide level2">
 <h2>Results Table</h2>
 <div style="font-size: 0.85em;">
-<p>This is what we would expect scores to look like <strong>in the population</strong> (not a random sample):</p>
+<p>This is what we would expect scores to look like <strong>in the population</strong> (not a random sample) assuming students start with baseline scores of 70:</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 37%">
@@ -419,7 +438,7 @@ Mark Himmelstein
 </colgroup>
 <thead>
 <tr class="header">
-<th>Group</th>
+<th>Motivation (exogenous)</th>
 <th style="text-align: center;">Tutored (X)</th>
 <th style="text-align: center;">Studies a lot (M)</th>
 <th style="text-align: center;">Score (Y)</th>
@@ -427,27 +446,27 @@ Mark Himmelstein
 </thead>
 <tbody>
 <tr class="odd">
-<td>Tutored, high motivation</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">1</td>
+<td>High (+10)</td>
+<td style="text-align: center;">Yes (+5)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;">85</td>
 </tr>
 <tr class="even">
-<td>Tutored, low motivation</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">1</td>
+<td>Low (+0)</td>
+<td style="text-align: center;">Yes (+5)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;">75</td>
 </tr>
 <tr class="odd">
-<td>Control, high motivation</td>
-<td style="text-align: center;">0</td>
-<td style="text-align: center;">1</td>
+<td>High (+10)</td>
+<td style="text-align: center;">No (+0)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;">80</td>
 </tr>
 <tr class="even">
-<td>Control, low motivation</td>
-<td style="text-align: center;">0</td>
-<td style="text-align: center;">0</td>
+<td>Low (+0)</td>
+<td style="text-align: center;">No (+0)</td>
+<td style="text-align: center;">No (+0)</td>
 <td style="text-align: center;">70</td>
 </tr>
 </tbody>
@@ -456,7 +475,7 @@ Mark Himmelstein
 <ul>
 <li>Students who study a lot average <span class="math inline">\(\frac{85 + 75 + 80}{3} = 80\)</span> versus 70 for students who do not.
 <ul>
-<li>That means our <strong>population estimate</strong> of <span class="math inline">\(m \rightarrow y\)</span> from this design is +10, even though in the population it is 0. What happened??</li>
+<li>That means our <strong>population estimate</strong> of <span class="math inline">\(m \rightarrow y\)</span> from this design is +10, even though it has zero causal effect. What happened??</li>
 </ul></li>
 </ul>
 </div>
@@ -464,7 +483,7 @@ Mark Himmelstein
 <section id="the-issue" class="slide level2">
 <h2>The Issue</h2>
 <div style="font-size: 0.85em;">
-<p>This is what we would expect scores to look like <strong>in the population</strong> (not a random sample):</p>
+<p>This is what we would expect scores to look like <strong>in the population</strong> (not a random sample) assuming students start with baseline scores of 70:</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 37%">
@@ -474,7 +493,7 @@ Mark Himmelstein
 </colgroup>
 <thead>
 <tr class="header">
-<th>Group</th>
+<th>Motivation (exogenous)</th>
 <th style="text-align: center;">Tutored (X)</th>
 <th style="text-align: center;">Studies a lot (M)</th>
 <th style="text-align: center;">Score (Y)</th>
@@ -482,27 +501,27 @@ Mark Himmelstein
 </thead>
 <tbody>
 <tr class="odd">
-<td>Tutored, high motivation</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">1</td>
+<td>High (+10)</td>
+<td style="text-align: center;">Yes (+5)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;">85</td>
 </tr>
 <tr class="even">
-<td>Tutored, low motivation</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">1</td>
+<td>Low (+0)</td>
+<td style="text-align: center;">Yes (+5)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;">75</td>
 </tr>
 <tr class="odd">
-<td>Control, high motivation</td>
-<td style="text-align: center;">0</td>
-<td style="text-align: center;">1</td>
+<td>High (+10)</td>
+<td style="text-align: center;">No (+0)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;">80</td>
 </tr>
 <tr class="even">
-<td>Control, low motivation</td>
-<td style="text-align: center;">0</td>
-<td style="text-align: center;">0</td>
+<td>Low (+0)</td>
+<td style="text-align: center;">No (+0)</td>
+<td style="text-align: center;">No (+0)</td>
 <td style="text-align: center;">70</td>
 </tr>
 </tbody>
@@ -511,6 +530,7 @@ Mark Himmelstein
 <ul>
 <li><span class="answer fragment" data-unless-meta="params.v0">There are <strong>missing counterfactuals</strong> in this table</span></li>
 <li><span class="answer fragment" data-unless-meta="params.v0">We never see a highly motivated student who doesn’t study, or a low-motivation control student who does. So studiers and non-studiers differ in motivation, and motivation affects scores</span></li>
+<li><span class="answer fragment" data-unless-meta="params.v0">Motivation confounds the <span class="math inline">\(m \rightarrow y\)</span> path, and if we don’t account for it, our estimate is biased</span></li>
 </ul>
 </div>
 </section>
@@ -527,7 +547,7 @@ Mark Himmelstein
 </colgroup>
 <thead>
 <tr class="header">
-<th>Group</th>
+<th>Motivation (exogenous)</th>
 <th style="text-align: center;">Tutored (X)</th>
 <th style="text-align: center;">Studies a lot (M)</th>
 <th style="text-align: center;">Score (Y)</th>
@@ -535,51 +555,51 @@ Mark Himmelstein
 </thead>
 <tbody>
 <tr class="odd">
-<td>Tutored, high motivation</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">1</td>
+<td>High (+10)</td>
+<td style="text-align: center;">Yes (+5)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;">85</td>
 </tr>
 <tr class="even">
-<td>Tutored, high motivation</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">0</td>
+<td>High (+10)</td>
+<td style="text-align: center;">Yes (+5)</td>
+<td style="text-align: center;">No (+0)</td>
 <td style="text-align: center;"><span class="answer fragment" data-unless-meta="params.v0">85</span></td>
 </tr>
 <tr class="odd">
-<td>Tutored, low motivation</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">1</td>
+<td>Low (+0)</td>
+<td style="text-align: center;">Yes (+5)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;">75</td>
 </tr>
 <tr class="even">
-<td>Tutored, low motivation</td>
-<td style="text-align: center;">1</td>
-<td style="text-align: center;">0</td>
+<td>Low (+0)</td>
+<td style="text-align: center;">Yes (+5)</td>
+<td style="text-align: center;">No (+0)</td>
 <td style="text-align: center;"><span class="answer fragment" data-unless-meta="params.v0">75</span></td>
 </tr>
 <tr class="odd">
-<td>Control, high motivation</td>
-<td style="text-align: center;">0</td>
-<td style="text-align: center;">1</td>
+<td>High (+10)</td>
+<td style="text-align: center;">No (+0)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;">80</td>
 </tr>
 <tr class="even">
-<td>Control, high motivation</td>
-<td style="text-align: center;">0</td>
-<td style="text-align: center;">0</td>
+<td>High (+10)</td>
+<td style="text-align: center;">No (+0)</td>
+<td style="text-align: center;">No (+0)</td>
 <td style="text-align: center;"><span class="answer fragment" data-unless-meta="params.v0">80</span></td>
 </tr>
 <tr class="odd">
-<td>Control, low motivation</td>
-<td style="text-align: center;">0</td>
-<td style="text-align: center;">1</td>
+<td>Low (+0)</td>
+<td style="text-align: center;">No (+0)</td>
+<td style="text-align: center;">Yes (+0)</td>
 <td style="text-align: center;"><span class="answer fragment" data-unless-meta="params.v0">70</span></td>
 </tr>
 <tr class="even">
-<td>Control, low motivation</td>
-<td style="text-align: center;">0</td>
-<td style="text-align: center;">0</td>
+<td>Low (+0)</td>
+<td style="text-align: center;">No (+0)</td>
+<td style="text-align: center;">No (+0)</td>
 <td style="text-align: center;">70</td>
 </tr>
 </tbody>
@@ -629,7 +649,7 @@ Mark Himmelstein
 <section id="logistic-function" class="slide level2">
 <h2>Logistic Function</h2>
 
-<img data-src="Exam-3-Review_files/figure-revealjs/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>The steepness of the slope is not constant over <span class="math inline">\(x\)</span> in a logistic function</p>
+<img data-src="Exam-3-Review_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p>The steepness of the slope is not constant over <span class="math inline">\(x\)</span> in a logistic function</p>
 
 
 </section>

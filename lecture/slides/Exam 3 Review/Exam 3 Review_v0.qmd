@@ -328,6 +328,14 @@ dat <- readxl::read_xlsx("../../data/States.xlsx", sheet = 1)
 dat <- dat |> mutate(logPctSAT = log(PctSAT)) 
 ```
 
+## Pearson Correlation
+
+The Pearson correlation between percentage of students taking the SAT and average scores is straightforward
+
+```{r}
+
+cor(dat$SAT, dat$logPctSAT)
+```
 
 ## Partial Correlation
 
@@ -338,7 +346,10 @@ $$\text{Model 1: }  y = b_0 + b_1x_2 + e_1 \\
   
 These models leave us two sets of residuals $e_1$ and $e_2$. The partial correlation is the correlation between these residuals.
 
-- How much $y$ and $x_1$ remain correlated after using $x_2$ to predict both.
+- How much $y$ and $x_1$ are correlated after using $x_2$ to predict both.
+    - Whether a partial correlation increases or decreases over the regular correlation depends on
+      - How both variables correlate with $x_2$ (and any other possible predictors)
+      - How much of that correlation is "shared" (multicolinearity)
 
 
 ## Partial Correlation Example
@@ -415,14 +426,14 @@ Randomization guarantees that there are no **population level differences** betw
 - However, if we propose both a mediator and an outcome, it can't guarantee the causal path between mediator and outcome
     - Maybe treatment $\rightarrow$ mediator $\rightarrow$ outcome
     - Or maybe treatment $\rightarrow$ outcome $\rightarrow$ mediator
-    - Maybe there is an unmeasured confounder also causes both the mediator and the outcome
+    - Maybe there is an unmeasured confounder that also causes both the mediator and the outcome
       - Nothing about randomization guarantees anything about these questions, only that the groups are matched before treatment
 
 ::: 
 
 ## Conceptual Example
 
-::: {style="font-size: 0.7em;"}
+::: {style="font-size: 0.67em;"}
 
 
 This example is designed to be counter-intuitive! Let's imagine a world where we want to look at hours spent studying as a mediator between tutoring and exam scores, but hours studying actually has **zero effect** on exam scores (yes it's unrealistic, part of the point)
@@ -438,7 +449,8 @@ Specifically let's assume:
   - We will treat this as binary for simplicity. In the control, half of all students are studiers, others are not. In the treatment, all students are studiers
 - We will also have a binary variable for being motivated. Half of all students are motivated, and half are not, in both conditions.
   - Motivated students get +10 on average over non-motivated students
-  - Motivated students also tend to study regardless of tutoring
+  - Motivated students also tend to study regardless of tutoring 
+    - But studying itself has **no effect** on scores
   - Non-motivated students study only if tutored
   
 :::
@@ -447,42 +459,45 @@ Specifically let's assume:
 
 ::: {style="font-size: 0.85em;"}
 
-This is what we would expect scores to look like **in the population** (not a random sample):
+This is what we would expect scores to look like **in the population** (not a random sample) assuming students start with baseline scores of 70:
+ 
  
 
-| Group                    | Tutored (X) | Studies a lot (M) | Score (Y) |
+| Motivation (exogenous)  | Tutored (X) | Studies a lot (M) | Score (Y) |
 |--------------------------|:-----------:|:-----------------:|:---------:|
-| Tutored, high motivation | 1           | 1                 | 85        |
-| Tutored, low motivation  | 1           | 1                 | 75        |
-| Control, high motivation | 0           | 1                 | 80        |
-| Control, low motivation  | 0           | 0                 | 70        |
+| High (+10)               | Yes (+5)    | Yes (+0)          | 85        |
+| Low (+0)                 | Yes (+5)    | Yes (+0)          | 75        |
+| High (+10)               | No (+0)     | Yes (+0)          | 80        |
+| Low (+0)                  | No (+0)     | No  (+0)          | 70        |
 
 This table would imply
 
 - Students who study a lot average $\frac{85 + 75 + 80}{3} = 80$ versus 70 for students who do not. 
-  - That means our **population estimate** of $m \rightarrow y$ from this design is +10, even though in the population it is 0. What happened??
+  - That means our **population estimate** of $m \rightarrow y$ from this design is +10, even though it has zero causal effect. What happened??
 
 ::: 
 
 ## The Issue
 
-::: {style="font-size: 0.85em;"}
+::: {style="font-size: 0.8em;"}
 
-This is what we would expect scores to look like **in the population** (not a random sample):
+This is what we would expect scores to look like **in the population** (not a random sample) assuming students start with baseline scores of 70:
  
 
-| Group                    | Tutored (X) | Studies a lot (M) | Score (Y) |
+| Motivation (exogenous)  | Tutored (X) | Studies a lot (M) | Score (Y) |
 |--------------------------|:-----------:|:-----------------:|:---------:|
-| Tutored, high motivation | 1           | 1                 | 85        |
-| Tutored, low motivation  | 1           | 1                 | 75        |
-| Control, high motivation | 0           | 1                 | 80        |
-| Control, low motivation  | 0           | 0                 | 70        |
+| High (+10)               | Yes (+5)    | Yes (+0)          | 85        |
+| Low (+0)                 | Yes (+5)    | Yes (+0)          | 75        |
+| High (+10)               | No (+0)     | Yes (+0)          | 80        |
+| Low (+0)                  | No (+0)     | No  (+0)          | 70        |
 
 
 Does anyone see the issue?
 
 - [There are **missing counterfactuals** in this table]{.answer .fragment .content-visible unless-meta="params.v0"}
 - [We never see a highly motivated student who doesn't study, or a low-motivation control student who does. So studiers and non-studiers differ in motivation, and motivation affects scores]{.answer .fragment .content-visible unless-meta="params.v0"}
+- [Motivation confounds the $m \rightarrow y$ path, and if we don't account for it, our estimate is biased]{.answer .fragment .content-visible unless-meta="params.v0"}
+
 
 ::: 
 
@@ -493,16 +508,16 @@ Does anyone see the issue?
 To make a causal claim about the effect of studying $m$ we would need to observe all four of our groups under the **counterfactual studying** outcome, but we never would in practice because of the relationship between motivation and studying:
 
 
-| Group                    | Tutored (X) | Studies a lot (M) | Score (Y) |
+| Motivation (exogenous)   | Tutored (X) | Studies a lot (M) | Score (Y) |
 |--------------------------|:-----------:|:-----------------:|:---------:|
-| Tutored, high motivation | 1           | 1                 | 85        |
-| Tutored, high motivation | 1           | 0                 | [85]{.answer .fragment .content-visible unless-meta="params.v0"}        |
-| Tutored, low motivation  | 1           | 1                 | 75        |
-| Tutored, low motivation  | 1           | 0                 | [75]{.answer .fragment .content-visible unless-meta="params.v0"}        |
-| Control, high motivation | 0           | 1                 | 80        |
-| Control, high motivation | 0           | 0                 | [80]{.answer .fragment .content-visible unless-meta="params.v0"}        |
-| Control, low motivation  | 0           | 1                 | [70]{.answer .fragment .content-visible unless-meta="params.v0"}        |
-| Control, low motivation  | 0           | 0                 | 70        |
+| High (+10)               | Yes (+5)    | Yes (+0)          | 85        |
+| High (+10)               | Yes (+5)    | No  (+0)          | [85]{.answer .fragment .content-visible unless-meta="params.v0"}        |
+| Low (+0)                 | Yes (+5)    | Yes (+0)          | 75        |
+| Low (+0)                 | Yes (+5)    | No  (+0)          | [75]{.answer .fragment .content-visible unless-meta="params.v0"}        |
+| High (+10)               | No (+0)     | Yes (+0)          | 80        |
+| High (+10)               | No (+0)     | No  (+0)          | [80]{.answer .fragment .content-visible unless-meta="params.v0"}        |
+| Low (+0)                 | No (+0)     | Yes (+0)          | [70]{.answer .fragment .content-visible unless-meta="params.v0"}        |
+| Low (+0)                 | No (+0)     | No  (+0)          | 70        |
 
 - [Now we see the full picture: the average scores for **both** studiers and non-studiers are $\frac{85 + 75 + 80 + 70}{4} = 77.5$ and the difference between the two groups is 0]{.answer .fragment .content-visible unless-meta="params.v0"}
 
