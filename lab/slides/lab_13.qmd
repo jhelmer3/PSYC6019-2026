@@ -2439,7 +2439,7 @@ We can examine observations' DFFITS with `dffits(lm_model)`.
 ○ Returns one DFFITS value per observation (row), so we can attach the column to our dataframe
 :::
 
-Want to compare to a cutoff of $\mathrm{DFFITS} > 1$ or $\mathrm{DFFITS} > 2 \sqrt{\frac{p \, + \, 1}{N}}$.
+Want to compare to a cutoff of $\left| \mathrm{DFFITS} \right| > 1$ or $\left| \mathrm{DFFITS} \right| > 2 \sqrt{\frac{p \, + \, 1}{N}}$.
 
 :::: {.columns}
 ::: {.column width="33%"}
@@ -2470,7 +2470,7 @@ We can examine observations' DFFITS with `dffits(lm_model)`.
 ○ Returns one DFFITS value per observation (row), so we can attach the column to our dataframe
 :::
 
-Want to compare to a cutoff of $\mathrm{DFFITS} > 1$ or $\mathrm{DFFITS} > 2 \sqrt{\frac{p \, + \, 1}{N}}$.
+Want to compare to a cutoff of $\left| \mathrm{DFFITS} \right| > 1$ or $\left| \mathrm{DFFITS} \right| > 2 \sqrt{\frac{p \, + \, 1}{N}}$.
 
 :::: {.columns}
 ::: {.column width="50%"}
@@ -2488,7 +2488,7 @@ cutoff
 ```{r}
 high_dffits <- penguins_cleaned |>
   mutate(dffits = dffits(m3)) |>
-  filter(dffits > cutoff)
+  filter(abs(dffits) > cutoff)
   
 high_dffits |>
   select(bill_depth_mm_z, species, year, dffits) |>
@@ -2620,7 +2620,7 @@ We can examine observations' DFBETAS with `dfbetas(lm_model)`.
 ○ Returns a **matrix** of DFBETAS values per observation (row), so we can still attach the column**s** to our dataframe with `bind_cols()`
 :::
 
-Want to compare to a cutoff of $\mathrm{DFBETAS} > 1$ or $\mathrm{DFBETAS} > \frac{2}{\sqrt{N}}$.
+Want to compare to a cutoff of $\left| \mathrm{DFBETAS} \right| > 1$ or $\left| \mathrm{DFBETAS} \right| > \frac{2}{\sqrt{N}}$.
 
 ```{r}
 dfbetas(m3) |>
@@ -2637,7 +2637,7 @@ We can examine observations' DFBETAS with `dfbetas(lm_model)`.
 ○ Returns a **matrix** of DFBETAS values per observation (row), so we can still attach the column**s** to our dataframe with `bind_cols()`
 :::
 
-Want to compare to a cutoff of $\mathrm{DFBETAS} > 1$ or $\mathrm{DFBETAS} > \frac{2}{\sqrt{N}}$.
+Want to compare to a cutoff of $\left| \mathrm{DFBETAS} \right| > 1$ or $\left| \mathrm{DFBETAS} \right| > \frac{2}{\sqrt{N}}$.
 
 ```{r}
 m3_dfbetas <- m3 |>
@@ -2698,7 +2698,7 @@ high_dfbetas <- penguins_cleaned |>
   filter(
     if_any(
       starts_with("dfbeta_"),
-      \(dfbeta) dfbeta > cutoff
+      \(dfbeta) abs(dfbeta) > cutoff
     )
   )
 ```
@@ -2716,7 +2716,7 @@ We can examine observations' DFBETAS with `dfbetas(lm_model)`.
 
 Want to compare to a cutoff of $\mathrm{DFBETAS} > 1$ or $\mathrm{DFBETAS} > \frac{2}{\sqrt{N}}$.
 
-::: {style="font-size:85%"}
+::: {style="font-size:80%"}
 ```{r}
 high_dfbetas
 ```
